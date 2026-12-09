@@ -4,7 +4,7 @@
 # platform-independent, and Go cross-compiles. Only the final stage is
 # per-platform, and it has nothing to run, so multi-arch builds need no QEMU.
 
-FROM --platform=$BUILDPLATFORM node:26.13.1-alpine AS web
+FROM --platform=$BUILDPLATFORM node:26.14.0-alpine AS web
 # renovate: datasource=npm depName=pnpm
 ARG PNPM_VERSION=12.26.0
 RUN npm install --global "pnpm@${PNPM_VERSION}"
