@@ -35,10 +35,10 @@ jobs:
           - { package: settings, target: FuzzParseClock }
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Setup tools
-        uses: jdx/mise-action@v5
+        uses: jdx/mise-action@v5.6.0
         with:
           install_args: go
 
@@ -56,7 +56,7 @@ jobs:
       # regression case.
       - name: Upload the failing input
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: fuzz-${{ matrix.target }}
           path: internal/${{ matrix.package }}/testdata/fuzz

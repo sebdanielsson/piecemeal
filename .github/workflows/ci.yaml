@@ -22,11 +22,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       # Installs the versions pinned in mise.toml, the same ones used locally.
       - name: Setup tools
-        uses: jdx/mise-action@v5
+        uses: jdx/mise-action@v5.6.0
         with:
           install_args: node npm:pnpm
 
@@ -62,10 +62,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Setup tools
-        uses: jdx/mise-action@v5
+        uses: jdx/mise-action@v5.6.0
         with:
           install_args: node npm:pnpm
 
@@ -81,13 +81,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       # Go comes from mise.toml rather than go.mod's `go` line: govulncheck reports stdlib
       # vulnerabilities for the toolchain it runs on, and go.mod states the minimum version,
       # not the patched one to build with.
       - name: Setup tools
-        uses: jdx/mise-action@v5
+        uses: jdx/mise-action@v5.6.0
         with:
           install_args: go aqua:golangci/golangci-lint go:golang.org/x/vuln/cmd/govulncheck aqua:sqlc-dev/sqlc
 
@@ -121,15 +121,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@v4.4.1
 
       # Builds both release platforms without pushing, so a broken Dockerfile shows up in the PR
       # instead of in the release run.
       - name: Build image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           platforms: linux/amd64,linux/arm64
@@ -146,10 +146,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Setup tools
-        uses: jdx/mise-action@v5
+        uses: jdx/mise-action@v5.6.0
         with:
           install_args: go
 
@@ -158,7 +158,7 @@ jobs:
 
       - name: Upload container logs
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: e2e-logs
           path: test/e2e/tmp/compose.log

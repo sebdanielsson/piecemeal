@@ -14,11 +14,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       # Fails a PR that adds a dependency with a known vulnerability of moderate severity or
       # worse. Existing dependencies are Renovate's and govulncheck's job.
       - name: Review dependencies
-        uses: actions/dependency-review-action@v5
+        uses: actions/dependency-review-action@v5.0.1
         with:
           fail-on-severity: moderate
