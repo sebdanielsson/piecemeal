@@ -1,7 +1,7 @@
 # Tool versions for local development and CI (jdx/mise-action reads this file).
 # Renovate keeps them current.
 [tools]
-go = "1.27.4"
+go = "1.27.5"
 node = "26.15.0"
 "npm:pnpm" = "12.28.0"
 "aqua:golangci/golangci-lint" = "2.16.0"
