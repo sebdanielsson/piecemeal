@@ -12,20 +12,12 @@ import (
 var (
 	actionNames = map[string]string{
 		engine.ActionDefault: "Default", engine.ActionStop: "Stop", engine.ActionRemove: "Remove",
-		engine.ActionRemoveWithData: "RemoveWithContent",
+		engine.ActionRemoveWithData: "RemoveWithContent", engine.ActionSuperSeed: "EnableSuperSeeding",
 	}
 	modeNames = map[string]string{
 		engine.ModeDefault: "Default", engine.ModeAny: "MatchAny", engine.ModeAll: "MatchAll",
 	}
 )
-
-// superSeeding is the share limit action piecemeal can't carry out:
-// anacrolix has no super seeding.
-const superSeeding = "EnableSuperSeeding"
-
-func refuseSuperSeeding(w http.ResponseWriter) {
-	http.Error(w, "Super seeding is not supported by piecemeal", http.StatusConflict)
-}
 
 // shareLimitAction is qBittorrent's share_limit_action for an action.
 func shareLimitAction(a string) string {
@@ -44,7 +36,7 @@ func shareLimitsMode(m string) string {
 }
 
 // parseShareLimitAction reads qBittorrent's name for an action; ok is
-// false for a name it doesn't know, including EnableSuperSeeding.
+// false for a name it doesn't know.
 func parseShareLimitAction(name string) (action string, ok bool) {
 	return parseName(actionNames, name)
 }
@@ -120,12 +112,7 @@ func categoryShareLimits(w http.ResponseWriter, r *http.Request, c *engine.Categ
 		c.SeedGoalMode = m
 	}
 	if r.Form.Has("shareLimitAction") {
-		name := r.FormValue("shareLimitAction")
-		if name == superSeeding {
-			refuseSuperSeeding(w)
-			return false
-		}
-		a, ok := parseShareLimitAction(name)
+		a, ok := parseShareLimitAction(r.FormValue("shareLimitAction"))
 		if !ok {
 			return invalid("shareLimitAction")
 		}

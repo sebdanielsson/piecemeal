@@ -79,7 +79,7 @@ Change these in **Settings**, with `PATCH /api/piecemeal/v1/settings`, or throug
 | `relocateOnCategoryPathChange` | `false` | When a category's paths change, move its automatically managed torrents. Off switches them to manual management instead. |
 | `relocateOnDefaultPathChange` | `false` | When `defaultSavePath` or the incomplete folder changes, move the automatically managed torrents that use them. Off switches them to manual management instead. |
 | `addStopped` | `false` | Add new torrents stopped. |
-| `downloadLimit`, `uploadLimit` | `0` | Global limits. |
+| `downloadLimit`, `uploadLimit` | `0` | Global limits. A torrent's own limits, set in its details, apply as well. |
 | `altDownloadLimit`, `altUploadLimit` | `0` | Alternative limits, used while `altSpeedEnabled` is on. |
 | `altSpeedEnabled` | `false` | Use the alternative limits. |
 | `altSpeedSchedule` | `false` | Turn the alternative limits on and off on a schedule. |
@@ -102,7 +102,7 @@ Change these in **Settings**, with `PATCH /api/piecemeal/v1/settings`, or throug
 | `seedingTimeLimit` | `-1` | Seeding goal: this many minutes seeding. |
 | `inactiveSeedingTimeLimit` | `-1` | Seeding goal: this many minutes without uploading. |
 | `seedGoalMode` | `any` | `any`: a torrent reaches its goals when one of them is met; `all`: only when every goal that is set is met. |
-| `seedGoalAction` | `stop` | What happens when a torrent reaches its goals: `stop`, `remove` or `removeWithData`. |
+| `seedGoalAction` | `stop` | What happens when a torrent reaches its goals: `stop`, `remove`, `removeWithData`, or `superSeed`, which turns on super seeding and keeps seeding. |
 | `queueingEnabled` | `false` | Run only a limited number of torrents at once; the rest wait in the queue. |
 | `maxActiveDownloads`, `maxActiveUploads`, `maxActiveTorrents` | `3`, `3`, `5` | The queue's limits; `-1` is unlimited. |
 | `dontCountSlowTorrents` | `false` | Slow torrents don't count toward the limits. |

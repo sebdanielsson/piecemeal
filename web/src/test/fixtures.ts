@@ -64,6 +64,9 @@ export function torrent(overrides: Partial<Torrent> = {}): Torrent {
       mode: "any",
     },
     queuePosition: 0,
+    downloadLimit: 0,
+    uploadLimit: 0,
+    superSeeding: false,
     ...overrides,
   };
 }

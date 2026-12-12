@@ -26,7 +26,7 @@ type Category struct {
 	RatioLimit               float64 `json:"ratioLimit" doc:"-2 follows the global setting, -1 is unlimited."`
 	SeedingTimeLimit         int64   `json:"seedingTimeLimit" doc:"Minutes. -2 follows the global setting, -1 is unlimited."`
 	InactiveSeedingTimeLimit int64   `json:"inactiveSeedingTimeLimit" doc:"Minutes. -2 follows the global setting, -1 is unlimited."`
-	SeedGoalAction           string  `json:"seedGoalAction" enum:"default,stop,remove,removeWithData" doc:"What happens when a torrent reaches its seeding goals; default follows the global setting."`
+	SeedGoalAction           string  `json:"seedGoalAction" enum:"default,stop,remove,removeWithData,superSeed" doc:"What happens when a torrent reaches its seeding goals; default follows the global setting."`
 	SeedGoalMode             string  `json:"seedGoalMode" enum:"default,any,all" doc:"Whether any goal or all of them must be met; default follows the global setting."`
 }
 

@@ -50,11 +50,12 @@ type AddOptions struct {
 	RatioLimit               float64 `json:"ratioLimit"`
 	SeedingTimeLimit         int64   `json:"seedingTimeLimit"`
 	InactiveSeedingTimeLimit int64   `json:"inactiveSeedingTimeLimit"`
-	SeedGoalAction           string  `json:"seedGoalAction,omitempty" enum:"default,stop,remove,removeWithData" doc:"What happens when the torrent reaches its seeding goals; absent or default follows the category, then the global setting."`
+	SeedGoalAction           string  `json:"seedGoalAction,omitempty" enum:"default,stop,remove,removeWithData,superSeed" doc:"What happens when the torrent reaches its seeding goals; absent or default follows the category, then the global setting."`
 	SeedGoalMode             string  `json:"seedGoalMode,omitempty" enum:"default,any,all" doc:"Whether any goal or all of them must be met; absent or default follows the category, then the global setting."`
-	// Extra keeps qBittorrent rule options piecemeal doesn't use, so
-	// qBittorrent clients get them back unchanged.
-	Extra map[string]json.RawMessage `json:"extra,omitempty" doc:"qBittorrent options piecemeal keeps but doesn't use."`
+	// Extra keeps the other qBittorrent rule options, so qBittorrent
+	// clients get them back unchanged. download_limit and upload_limit
+	// apply to the torrents the rule adds.
+	Extra map[string]json.RawMessage `json:"extra,omitempty" doc:"Other qBittorrent options, kept and returned unchanged. download_limit and upload_limit, in bytes per second, apply to the torrents the rule adds."`
 }
 
 // NewRule returns a rule with the defaults qBittorrent gives a new one.
@@ -70,7 +71,9 @@ func NewRule() Rule {
 func (o *AddOptions) upgrade() {
 	var v string
 	if json.Unmarshal(o.Extra["share_limit_action"], &v) == nil {
-		o.SeedGoalAction = map[string]string{"Stop": "stop", "Remove": "remove", "RemoveWithContent": "removeWithData"}[v]
+		o.SeedGoalAction = map[string]string{
+			"Stop": "stop", "Remove": "remove", "RemoveWithContent": "removeWithData", "EnableSuperSeeding": "superSeed",
+		}[v]
 	}
 	if json.Unmarshal(o.Extra["share_limits_mode"], &v) == nil {
 		o.SeedGoalMode = map[string]string{"MatchAny": "any", "MatchAll": "all"}[v]

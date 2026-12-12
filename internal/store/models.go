@@ -134,6 +134,9 @@ type Torrent struct {
 	IncompletePath           string
 	InIncompletePath         bool
 	AutoManaged              bool
+	DownloadLimit            int64
+	UploadLimit              int64
+	SuperSeeding             bool
 }
 
 type TorrentTag struct {

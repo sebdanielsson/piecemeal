@@ -118,7 +118,7 @@ func TestSeedGoalsInStatus(t *testing.T) {
 		t.Fatalf("after SetShareLimits: %s %+v", st.SeedGoalMode, st.SeedGoals)
 	}
 
-	for _, l := range []ShareLimits{{RatioLimit: -3}, {Action: "superSeed"}, {Mode: "most"}} {
+	for _, l := range []ShareLimits{{RatioLimit: -3}, {Action: "pause"}, {Mode: "most"}} {
 		if err := h.engine.SetShareLimits(ctx, l, hash); !errors.Is(err, ErrInvalid) {
 			t.Errorf("SetShareLimits(%+v): %v", l, err)
 		}

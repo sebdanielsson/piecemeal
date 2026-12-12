@@ -87,3 +87,34 @@ test("automatic management switches on and the incomplete folder shows", async (
   await user.click(screen.getByRole("switch", { name: "Automatic management" }));
   await vi.waitFor(() => expect(requests).toEqual([{ autoManaged: true }]));
 });
+
+test("speed limits save together and super seeding switches on", async () => {
+  const requests: unknown[] = [];
+  const t = torrent({ uploadLimit: 2 * 1024 * 1024 });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (req: Request) => {
+      const body = await req.json();
+      requests.push(body);
+      return new Response(JSON.stringify({ ...t, ...(body as object) }), { status: 200 });
+    }),
+  );
+  const qc = new QueryClient();
+  qc.setQueryData(keys.categories, []);
+  qc.setQueryData(keys.tags, []);
+  const user = userEvent.setup();
+  render(
+    <QueryClientProvider client={qc}>
+      <GeneralTab torrent={t} />
+    </QueryClientProvider>,
+  );
+  expect(screen.getByText(/\(limit 2/)).toBeTruthy();
+  expect((screen.getByLabelText("Upload limit") as HTMLInputElement).value).toBe("2");
+  await user.type(screen.getByLabelText("Download limit"), "512");
+  await user.clear(screen.getByLabelText("Upload limit"));
+  await user.click(screen.getByRole("button", { name: "Save limits" }));
+  await vi.waitFor(() => expect(requests).toEqual([{ downloadLimit: 512 * 1024, uploadLimit: 0 }]));
+  await user.click(screen.getByRole("switch", { name: "Super seeding" }));
+  await vi.waitFor(() => expect(requests).toHaveLength(2));
+  expect(requests[1]).toEqual({ superSeeding: true });
+});

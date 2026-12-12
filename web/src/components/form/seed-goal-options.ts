@@ -10,6 +10,7 @@ export const seedGoalActions: Option<Settings["seedGoalAction"]>[] = [
   { value: "stop", label: "Stop the torrent" },
   { value: "remove", label: "Remove the torrent" },
   { value: "removeWithData", label: "Remove the torrent and its files" },
+  { value: "superSeed", label: "Turn on super seeding" },
 ];
 
 export const seedGoalModes: Option<Settings["seedGoalMode"]>[] = [

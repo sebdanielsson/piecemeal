@@ -8,8 +8,9 @@ import (
 
 // TestDialsPeersAddedWhileDownloadLimited checks that peers added while the
 // download limit is used up are dialled once it has room again (issue
-// #37). anacrolix doesn't open connections while its download rate limiter
-// is out of tokens, and nothing makes it try again later.
+// #37). anacrolix v1.61.0 to v1.65.0 opened no connections while its
+// download rate limiter was out of tokens, and nothing made it try again
+// later (anacrolix/torrent#1241).
 func TestDialsPeersAddedWhileDownloadLimited(t *testing.T) {
 	ctx := context.Background()
 	s := newSeeder(t, map[string]int{"x.bin": 64 << 10})

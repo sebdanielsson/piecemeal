@@ -20,7 +20,7 @@ A self-hosted BitTorrent client: one Go binary built on [anacrolix/torrent](http
 - **Safe by default**: confined save paths, an SSRF filter on fetched URLs, sign-in limits, CSRF checks and an audit log.
 - **Operable**: Prometheus metrics, health checks, online backups, and import from Transmission and qBittorrent.
 
-No per-torrent speed limits, search, super seeding, I2P or SSL torrents yet. See how it [compares with qBittorrent, Transmission and Deluge](docs/reference/comparison.md).
+No search, I2P or SSL torrents yet. See how it [compares with qBittorrent, Transmission and Deluge](docs/reference/comparison.md).
 
 ## Quick start
 

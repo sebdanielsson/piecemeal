@@ -43,6 +43,9 @@ type Imported struct {
 	SeedingTimeLimit              int64   // minutes, same values
 	InactiveSeedingTimeLimit      int64   // minutes, same values
 	Sequential, FirstLastPiece    bool
+	// The torrent's own speed limits in bytes per second, 0 for none.
+	DownloadLimit, UploadLimit int64
+	SuperSeeding               bool
 	// Paths are each file's path relative to SavePath, with / separators,
 	// after the other client's renames; "" or missing keeps the torrent's.
 	Paths []string
@@ -219,7 +222,8 @@ func (e *Engine) importRecord(it Imported) (store.UpsertTorrentParams, []string,
 		ActiveSeconds: it.ActiveSeconds, RatioLimit: it.RatioLimit, SeedingTimeLimit: it.SeedingTimeLimit,
 		InactiveSeedingTimeLimit: it.InactiveSeedingTimeLimit, ContentLayout: LayoutOriginal,
 		IncompletePath: incomplete, InIncompletePath: incomplete != "" && it.InIncompletePath,
-		AutoManaged: it.AutoManaged,
+		AutoManaged: it.AutoManaged, DownloadLimit: max(it.DownloadLimit, 0), UploadLimit: max(it.UploadLimit, 0),
+		SuperSeeding: it.SuperSeeding,
 	}
 	return m.params(), tags, &info, nil
 }

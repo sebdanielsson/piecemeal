@@ -86,7 +86,7 @@ type Settings struct {
 	RatioLimit               float64 `json:"ratioLimit" doc:"Stop seeding at this upload ratio, -1 for unlimited."`
 	SeedingTimeLimit         int64   `json:"seedingTimeLimit" doc:"Stop seeding after this many minutes, -1 for unlimited."`
 	InactiveSeedingTimeLimit int64   `json:"inactiveSeedingTimeLimit" doc:"Stop seeding after this many minutes without upload, -1 for unlimited."`
-	SeedGoalAction           string  `json:"seedGoalAction" enum:"stop,remove,removeWithData" doc:"What to do once a torrent reaches its seeding goals."`
+	SeedGoalAction           string  `json:"seedGoalAction" enum:"stop,remove,removeWithData,superSeed" doc:"What to do once a torrent reaches its seeding goals."`
 	SeedGoalMode             string  `json:"seedGoalMode" enum:"any,all" doc:"Whether a torrent reaches its seeding goals when any one is met, or only when all that are set are."`
 
 	// Queueing
@@ -211,8 +211,8 @@ func (s Settings) Validate() error {
 	if s.SeedingTimeLimit < -1 || s.InactiveSeedingTimeLimit < -1 {
 		errs = append(errs, errors.New("seeding time limits: must be -1 or at least 0"))
 	}
-	if !slices.Contains([]string{"stop", "remove", "removeWithData"}, s.SeedGoalAction) {
-		errs = append(errs, errors.New("seedGoalAction: must be stop, remove or removeWithData"))
+	if !slices.Contains([]string{"stop", "remove", "removeWithData", "superSeed"}, s.SeedGoalAction) {
+		errs = append(errs, errors.New("seedGoalAction: must be stop, remove, removeWithData or superSeed"))
 	}
 	if !slices.Contains([]string{"any", "all"}, s.SeedGoalMode) {
 		errs = append(errs, errors.New("seedGoalMode: must be any or all"))

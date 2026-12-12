@@ -876,7 +876,7 @@ export interface components {
       category?: string;
       /** @enum {string} */
       contentLayout?: "Original" | "Subfolder" | "NoSubfolder";
-      /** @description qBittorrent options piecemeal keeps but doesn't use. */
+      /** @description Other qBittorrent options, kept and returned unchanged. download_limit and upload_limit, in bytes per second, apply to the torrents the rule adds. */
       extra?: {
         [key: string]: unknown;
       };
@@ -890,7 +890,7 @@ export interface components {
        * @description What happens when the torrent reaches its seeding goals; absent or default follows the category, then the global setting.
        * @enum {string}
        */
-      seedGoalAction?: "default" | "stop" | "remove" | "removeWithData";
+      seedGoalAction?: "default" | "stop" | "remove" | "removeWithData" | "superSeed";
       /**
        * @description Whether any goal or all of them must be met; absent or default follows the category, then the global setting.
        * @enum {string}
@@ -928,8 +928,7 @@ export interface components {
       contentLayout?: "Original" | "Subfolder" | "NoSubfolder";
       /**
        * Format: int64
-       * @deprecated
-       * @description Ignored: piecemeal has no per-torrent speed limits. Use the global limits.
+       * @description The torrent's own download limit, bytes per second, 0 for none. The global limit applies as well.
        */
       downloadLimit?: number;
       firstLastPiece?: boolean;
@@ -952,7 +951,7 @@ export interface components {
        * @description What happens when the torrent reaches its seeding goals; default follows the category, then the global setting.
        * @enum {string}
        */
-      seedGoalAction?: "default" | "stop" | "remove" | "removeWithData";
+      seedGoalAction?: "default" | "stop" | "remove" | "removeWithData" | "superSeed";
       /**
        * @description Whether any goal or all of them must be met; default follows the category, then the global setting.
        * @enum {string}
@@ -973,8 +972,7 @@ export interface components {
       torrentFile?: string;
       /**
        * Format: int64
-       * @deprecated
-       * @description Ignored: piecemeal has no per-torrent speed limits. Use the global limits.
+       * @description The torrent's own upload limit, bytes per second, 0 for none. The global limit applies as well.
        */
       uploadLimit?: number;
       /** @description An http(s) URL of a .torrent file, or one that redirects to a magnet URI. */
@@ -1034,6 +1032,8 @@ export interface components {
         | "move"
         | "setIncompletePath"
         | "setAutoManaged"
+        | "setLimits"
+        | "setSuperSeeding"
         | "queueTop"
         | "queueBottom"
         | "queueUp"
@@ -1044,14 +1044,26 @@ export interface components {
       category?: string;
       /** @description With remove: also delete the files. */
       deleteData?: boolean;
+      /**
+       * Format: int64
+       * @description With setLimits: each torrent's own download limit, bytes per second, 0 for none; absent leaves it.
+       */
+      downloadLimit?: number;
       /** @description Infohashes, or ["all"]. */
       hashes: string[] | null;
       /** @description With setIncompletePath: the incomplete folder, empty for none. With move: also change the incomplete folder, in the same move. */
       incompletePath?: string;
       /** @description With move: where to move the data; empty keeps the save path when incompletePath is given. */
       savePath?: string;
+      /** @description With setSuperSeeding: on or off. */
+      superSeeding?: boolean;
       /** @description With addTags and removeTags; removeTags without tags removes all. */
       tags?: string[] | null;
+      /**
+       * Format: int64
+       * @description With setLimits: each torrent's own upload limit, bytes per second, 0 for none; absent leaves it.
+       */
+      uploadLimit?: number;
     };
     CategoriesEvent: {
       items: components["schemas"]["Category"][] | null;
@@ -1084,7 +1096,7 @@ export interface components {
        * @description What happens when a torrent reaches its seeding goals; default follows the global setting.
        * @enum {string}
        */
-      seedGoalAction: "default" | "stop" | "remove" | "removeWithData";
+      seedGoalAction: "default" | "stop" | "remove" | "removeWithData" | "superSeed";
       /**
        * @description Whether any goal or all of them must be met; default follows the global setting.
        * @enum {string}
@@ -1342,7 +1354,7 @@ export interface components {
        * @description What happens when a torrent reaches its seeding goals; default follows the global setting.
        * @enum {string}
        */
-      seedGoalAction?: "default" | "stop" | "remove" | "removeWithData";
+      seedGoalAction?: "default" | "stop" | "remove" | "removeWithData" | "superSeed";
       /**
        * @description Whether any goal or all of them must be met; default follows the global setting.
        * @enum {string}
@@ -1402,7 +1414,7 @@ export interface components {
     };
     SeedGoals: {
       /** @enum {string} */
-      action: "stop" | "remove" | "removeWithData";
+      action: "stop" | "remove" | "removeWithData" | "superSeed";
       /**
        * Format: int64
        * @description Minutes.
@@ -1624,7 +1636,7 @@ export interface components {
        * @description What to do once a torrent reaches its seeding goals.
        * @enum {string}
        */
-      seedGoalAction: "stop" | "remove" | "removeWithData";
+      seedGoalAction: "stop" | "remove" | "removeWithData" | "superSeed";
       /**
        * @description Whether a torrent reaches its seeding goals when any one is met, or only when all that are set are.
        * @enum {string}
@@ -1744,6 +1756,11 @@ export interface components {
       createdBy: string;
       /**
        * Format: int64
+       * @description The torrent's own download limit, bytes per second, 0 for none. The global limit applies as well.
+       */
+      downloadLimit: number;
+      /**
+       * Format: int64
        * @description Bytes per second.
        */
       downloadRate: number;
@@ -1813,7 +1830,7 @@ export interface components {
        * @description What happens when the torrent reaches its seeding goals; default follows the category, then the global setting.
        * @enum {string}
        */
-      seedGoalAction: "default" | "stop" | "remove" | "removeWithData";
+      seedGoalAction: "default" | "stop" | "remove" | "removeWithData" | "superSeed";
       /**
        * @description Whether any goal or all of them must be met; default follows the category, then the global setting.
        * @enum {string}
@@ -1866,6 +1883,8 @@ export interface components {
         | "moving"
         | "error";
       stopped: boolean;
+      /** @description Super seeding (BEP 16), in effect while the torrent is complete. */
+      superSeeding: boolean;
       /**
        * Format: int64
        * @description Peers known in the swarm.
@@ -1884,6 +1903,11 @@ export interface components {
        * @description Number of trackers.
        */
       trackers: number;
+      /**
+       * Format: int64
+       * @description The torrent's own upload limit, bytes per second, 0 for none. The global limit applies as well.
+       */
+      uploadLimit: number;
       /**
        * Format: int64
        * @description Bytes per second.
@@ -2056,8 +2080,7 @@ export interface components {
       comment?: string;
       /**
        * Format: int64
-       * @deprecated
-       * @description Ignored: piecemeal has no per-torrent speed limits. Use the global limits.
+       * @description The torrent's own download limit, bytes per second, 0 for none. The global limit applies as well.
        */
       downloadLimit?: number;
       firstLastPiece?: boolean;
@@ -2081,7 +2104,7 @@ export interface components {
        * @description What happens when the torrent reaches its seeding goals; default follows the category, then the global setting.
        * @enum {string}
        */
-      seedGoalAction?: "default" | "stop" | "remove" | "removeWithData";
+      seedGoalAction?: "default" | "stop" | "remove" | "removeWithData" | "superSeed";
       /**
        * @description Whether any goal or all of them must be met; default follows the category, then the global setting.
        * @enum {string}
@@ -2094,12 +2117,13 @@ export interface components {
       seedingTimeLimit?: number;
       sequential?: boolean;
       stopped?: boolean;
+      /** @description Super seeding (BEP 16): while the torrent is complete, peers that connect from then on are offered one piece at a time. */
+      superSeeding?: boolean;
       /** @description Replaces the torrent's tags. */
       tags?: string[];
       /**
        * Format: int64
-       * @deprecated
-       * @description Ignored: piecemeal has no per-torrent speed limits. Use the global limits.
+       * @description The torrent's own upload limit, bytes per second, 0 for none. The global limit applies as well.
        */
       uploadLimit?: number;
     };
@@ -3993,7 +4017,7 @@ export interface operations {
            * @description What to do once a torrent reaches its seeding goals.
            * @enum {string}
            */
-          seedGoalAction?: "stop" | "remove" | "removeWithData";
+          seedGoalAction?: "stop" | "remove" | "removeWithData" | "superSeed";
           /**
            * @description Whether a torrent reaches its seeding goals when any one is met, or only when all that are set are.
            * @enum {string}

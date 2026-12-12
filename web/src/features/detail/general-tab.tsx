@@ -2,6 +2,7 @@ import { CopyIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { Torrent, UpdateTorrentRequest } from "@/api/types";
 import { CategorySelect } from "@/components/form/category-select";
+import { LimitInput } from "@/components/form/limit-input";
 import { OptionSelect } from "@/components/form/option-select";
 import {
   optionLabel,
@@ -19,6 +20,7 @@ import {
   formatBytes,
   formatDuration,
   formatEta,
+  formatLimit,
   formatRate,
   formatRatio,
   formatShareLimit,
@@ -52,8 +54,18 @@ export function GeneralTab({ torrent: t }: { torrent: Torrent }) {
         </Item>
         <Item label="Uploaded">{formatBytes(t.uploaded)}</Item>
         <Item label="Ratio">{formatRatio(t.ratio)}</Item>
-        <Item label="Download rate">{formatRate(t.downloadRate)}</Item>
-        <Item label="Upload rate">{formatRate(t.uploadRate)}</Item>
+        <Item label="Download rate">
+          {formatRate(t.downloadRate)}
+          {t.downloadLimit > 0 && (
+            <span className="text-muted-foreground"> (limit {formatLimit(t.downloadLimit)})</span>
+          )}
+        </Item>
+        <Item label="Upload rate">
+          {formatRate(t.uploadRate)}
+          {t.uploadLimit > 0 && (
+            <span className="text-muted-foreground"> (limit {formatLimit(t.uploadLimit)})</span>
+          )}
+        </Item>
         <Item label="ETA">{t.complete ? "Done" : formatEta(t.eta) || "–"}</Item>
         <Item label="Seeds">{t.seeds} connected</Item>
         <Item label="Peers">
@@ -152,6 +164,18 @@ export function GeneralTab({ torrent: t }: { torrent: Torrent }) {
           checked={t.forced}
           onChange={(forced) => patch({ forced })}
         />
+        <SwitchItem
+          label="Super seeding"
+          description="Once complete, offer each new peer one piece at a time, and another only when someone else has it."
+          checked={t.superSeeding}
+          onChange={(superSeeding) => patch({ superSeeding })}
+        />
+        <SpeedLimitsForm
+          key={`${t.hash}:${t.downloadLimit}:${t.uploadLimit}`}
+          torrent={t}
+          onSave={patch}
+          saving={update.isPending}
+        />
         {/* A different torrent, or a change from elsewhere, starts the form over. */}
         <LimitsForm
           key={`${t.hash}:${t.ratioLimit}:${t.seedingTimeLimit}:${t.inactiveSeedingTimeLimit}:${t.seedGoalAction}:${t.seedGoalMode}`}
@@ -161,6 +185,62 @@ export function GeneralTab({ torrent: t }: { torrent: Torrent }) {
         />
       </Section>
     </div>
+  );
+}
+
+/**
+ * The torrent's own speed limits, saved together. The global limits apply
+ * as well.
+ */
+function SpeedLimitsForm({
+  torrent: t,
+  onSave,
+  saving,
+}: {
+  torrent: Torrent;
+  onSave: (body: UpdateTorrentRequest) => void;
+  saving: boolean;
+}) {
+  const current = { downloadLimit: t.downloadLimit, uploadLimit: t.uploadLimit };
+  const [draft, setDraft] = useState(current);
+  const changed = (Object.keys(current) as (keyof typeof current)[]).filter(
+    (k) => draft[k] !== current[k],
+  );
+  return (
+    <form
+      className="contents"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(Object.fromEntries(changed.map((k) => [k, draft[k]])));
+      }}
+    >
+      <Item label="Download limit" htmlFor="detail-download-limit">
+        <LimitInput
+          id="detail-download-limit"
+          value={draft.downloadLimit}
+          onChange={(downloadLimit) => setDraft((d) => ({ ...d, downloadLimit }))}
+          className="w-56"
+        />
+      </Item>
+      <Item label="Upload limit" htmlFor="detail-upload-limit">
+        <LimitInput
+          id="detail-upload-limit"
+          value={draft.uploadLimit}
+          onChange={(uploadLimit) => setDraft((d) => ({ ...d, uploadLimit }))}
+          className="w-56"
+        />
+      </Item>
+      {changed.length > 0 && (
+        <div className="flex gap-2 sm:col-start-2">
+          <Button type="submit" size="xs" disabled={saving}>
+            Save limits
+          </Button>
+          <Button type="button" size="xs" variant="ghost" onClick={() => setDraft(current)}>
+            Reset
+          </Button>
+        </div>
+      )}
+    </form>
   );
 }
 

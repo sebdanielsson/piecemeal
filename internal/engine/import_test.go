@@ -184,3 +184,28 @@ func TestImport(t *testing.T) {
 		t.Fatalf("second import: %+v", res)
 	}
 }
+
+// TestImportedLimits checks the speed limits read from the other clients:
+// the test data has none, as Transmission and libtorrent store that.
+func TestImportedLimits(t *testing.T) {
+	tr, _ := ReadTransmission("testdata/import/transmission")
+	qb, _ := ReadQBittorrent("testdata/import/qbittorrent")
+	for _, it := range append(tr, qb...) {
+		if it.DownloadLimit != 0 || it.UploadLimit != 0 || it.SuperSeeding {
+			t.Errorf("%s: limits %d, %d, super seeding %v", it.Source, it.DownloadLimit, it.UploadLimit, it.SuperSeeding)
+		}
+	}
+	for _, tc := range []struct {
+		d    bdict
+		want int64
+	}{
+		{bdict{"speed-Bps": int64(100000), "use-speed-limit": int64(0)}, 0},
+		{bdict{"speed-Bps": int64(100000), "use-speed-limit": int64(1)}, 100000},
+		{bdict{"speed-Bps": int64(-1), "use-speed-limit": int64(1)}, 0},
+		{bdict{}, 0},
+	} {
+		if got := transmissionLimit(tc.d); got != tc.want {
+			t.Errorf("transmissionLimit(%v) = %d, want %d", tc.d, got, tc.want)
+		}
+	}
+}

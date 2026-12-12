@@ -9,6 +9,7 @@ import {
   FastForwardIcon,
   FolderIcon,
   FolderInputIcon,
+  GaugeIcon,
   ListOrderedIcon,
   MegaphoneIcon,
   PauseIcon,
@@ -99,6 +100,7 @@ export function TorrentActionItems({
   onRemove,
   onNewTag,
   onMove,
+  onLimits,
   compact,
 }: {
   torrents: Torrent[];
@@ -106,6 +108,7 @@ export function TorrentActionItems({
   onRemove: () => void;
   onNewTag: () => void;
   onMove: () => void;
+  onLimits: () => void;
   /** Leave out start and stop, which the toolbar shows as buttons. */
   compact?: boolean;
 }) {
@@ -128,6 +131,7 @@ export function TorrentActionItems({
     return n === 0 ? false : n === torrents.length ? true : "mixed";
   };
   const autoManaged = torrents.filter((t) => t.autoManaged).length;
+  const superSeeding = torrents.filter((t) => t.superSeeding).length;
 
   return (
     <>
@@ -222,6 +226,19 @@ export function TorrentActionItems({
       >
         Automatic management
         {autoManaged > 0 && autoManaged < torrents.length && (
+          <span className="ml-auto text-muted-foreground normal-case">some</span>
+        )}
+      </P.CheckboxItem>
+      <P.Item onClick={onLimits}>
+        <GaugeIcon />
+        Speed limits…
+      </P.Item>
+      <P.CheckboxItem
+        checked={superSeeding > 0 && superSeeding === torrents.length}
+        onCheckedChange={(checked: boolean) => run("setSuperSeeding", { superSeeding: checked })}
+      >
+        Super seeding
+        {superSeeding > 0 && superSeeding < torrents.length && (
           <span className="ml-auto text-muted-foreground normal-case">some</span>
         )}
       </P.CheckboxItem>

@@ -192,8 +192,8 @@ func New(ctx context.Context, cfg Config, st *store.Store, sm *settings.Manager,
 		tags:        map[string]struct{}{},
 		bus:         newBus(),
 		creator:     creator{wake: make(chan struct{}, 1)},
-		down:        rate.NewLimiter(rate.Inf, 1<<20),
-		up:          rate.NewLimiter(rate.Inf, 1<<20),
+		down:        rate.NewLimiter(rate.Inf, limiterBurst),
+		up:          rate.NewLimiter(rate.Inf, limiterBurst),
 	}
 	e.filter.log = newPeerLog()
 	e.interfaceState = cfg.interfaceState

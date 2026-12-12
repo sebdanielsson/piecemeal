@@ -67,7 +67,7 @@
           },
           "extra": {
             "additionalProperties": {},
-            "description": "qBittorrent options piecemeal keeps but doesn't use.",
+            "description": "Other qBittorrent options, kept and returned unchanged. download_limit and upload_limit, in bytes per second, apply to the torrents the rule adds.",
             "type": "object"
           },
           "forced": {
@@ -90,7 +90,8 @@
               "default",
               "stop",
               "remove",
-              "removeWithData"
+              "removeWithData",
+              "superSeed"
             ],
             "type": "string"
           },
@@ -194,8 +195,7 @@
             "type": "string"
           },
           "downloadLimit": {
-            "deprecated": true,
-            "description": "Ignored: piecemeal has no per-torrent speed limits. Use the global limits.",
+            "description": "The torrent's own download limit, bytes per second, 0 for none. The global limit applies as well.",
             "format": "int64",
             "minimum": 0,
             "type": "integer"
@@ -234,7 +234,8 @@
               "default",
               "stop",
               "remove",
-              "removeWithData"
+              "removeWithData",
+              "superSeed"
             ],
             "type": "string"
           },
@@ -278,8 +279,7 @@
             "type": "string"
           },
           "uploadLimit": {
-            "deprecated": true,
-            "description": "Ignored: piecemeal has no per-torrent speed limits. Use the global limits.",
+            "description": "The torrent's own upload limit, bytes per second, 0 for none. The global limit applies as well.",
             "format": "int64",
             "minimum": 0,
             "type": "integer"
@@ -438,6 +438,8 @@
               "move",
               "setIncompletePath",
               "setAutoManaged",
+              "setLimits",
+              "setSuperSeeding",
               "queueTop",
               "queueBottom",
               "queueUp",
@@ -456,6 +458,12 @@
           "deleteData": {
             "description": "With remove: also delete the files.",
             "type": "boolean"
+          },
+          "downloadLimit": {
+            "description": "With setLimits: each torrent's own download limit, bytes per second, 0 for none; absent leaves it.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
           },
           "hashes": {
             "description": "Infohashes, or [\"all\"].",
@@ -476,6 +484,10 @@
             "description": "With move: where to move the data; empty keeps the save path when incompletePath is given.",
             "type": "string"
           },
+          "superSeeding": {
+            "description": "With setSuperSeeding: on or off.",
+            "type": "boolean"
+          },
           "tags": {
             "description": "With addTags and removeTags; removeTags without tags removes all.",
             "items": {
@@ -485,6 +497,12 @@
               "array",
               "null"
             ]
+          },
+          "uploadLimit": {
+            "description": "With setLimits: each torrent's own upload limit, bytes per second, 0 for none; absent leaves it.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
@@ -568,7 +586,8 @@
               "default",
               "stop",
               "remove",
-              "removeWithData"
+              "removeWithData",
+              "superSeed"
             ],
             "type": "string"
           },
@@ -1223,7 +1242,8 @@
               "default",
               "stop",
               "remove",
-              "removeWithData"
+              "removeWithData",
+              "superSeed"
             ],
             "type": "string"
           },
@@ -1437,7 +1457,8 @@
             "enum": [
               "stop",
               "remove",
-              "removeWithData"
+              "removeWithData",
+              "superSeed"
             ],
             "type": "string"
           },
@@ -1871,7 +1892,8 @@
             "enum": [
               "stop",
               "remove",
-              "removeWithData"
+              "removeWithData",
+              "superSeed"
             ],
             "type": "string"
           },
@@ -2222,6 +2244,11 @@
           "createdBy": {
             "type": "string"
           },
+          "downloadLimit": {
+            "description": "The torrent's own download limit, bytes per second, 0 for none. The global limit applies as well.",
+            "format": "int64",
+            "type": "integer"
+          },
           "downloadRate": {
             "description": "Bytes per second.",
             "format": "int64",
@@ -2329,7 +2356,8 @@
               "default",
               "stop",
               "remove",
-              "removeWithData"
+              "removeWithData",
+              "superSeed"
             ],
             "type": "string"
           },
@@ -2398,6 +2426,10 @@
           "stopped": {
             "type": "boolean"
           },
+          "superSeeding": {
+            "description": "Super seeding (BEP 16), in effect while the torrent is complete.",
+            "type": "boolean"
+          },
           "swarmPeers": {
             "description": "Peers known in the swarm.",
             "format": "int64",
@@ -2423,6 +2455,11 @@
           },
           "trackers": {
             "description": "Number of trackers.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "uploadLimit": {
+            "description": "The torrent's own upload limit, bytes per second, 0 for none. The global limit applies as well.",
             "format": "int64",
             "type": "integer"
           },
@@ -2492,7 +2529,10 @@
           "seedGoals",
           "queuePosition",
           "incompletePath",
-          "autoManaged"
+          "autoManaged",
+          "downloadLimit",
+          "uploadLimit",
+          "superSeeding"
         ],
         "type": "object"
       },
@@ -2828,8 +2868,7 @@
             "type": "string"
           },
           "downloadLimit": {
-            "deprecated": true,
-            "description": "Ignored: piecemeal has no per-torrent speed limits. Use the global limits.",
+            "description": "The torrent's own download limit, bytes per second, 0 for none. The global limit applies as well.",
             "format": "int64",
             "minimum": 0,
             "type": "integer"
@@ -2867,7 +2906,8 @@
               "default",
               "stop",
               "remove",
-              "removeWithData"
+              "removeWithData",
+              "superSeed"
             ],
             "type": "string"
           },
@@ -2891,6 +2931,10 @@
           "stopped": {
             "type": "boolean"
           },
+          "superSeeding": {
+            "description": "Super seeding (BEP 16): while the torrent is complete, peers that connect from then on are offered one piece at a time.",
+            "type": "boolean"
+          },
           "tags": {
             "description": "Replaces the torrent's tags.",
             "items": {
@@ -2899,8 +2943,7 @@
             "type": "array"
           },
           "uploadLimit": {
-            "deprecated": true,
-            "description": "Ignored: piecemeal has no per-torrent speed limits. Use the global limits.",
+            "description": "The torrent's own upload limit, bytes per second, 0 for none. The global limit applies as well.",
             "format": "int64",
             "minimum": 0,
             "type": "integer"
@@ -5623,7 +5666,8 @@
                     "enum": [
                       "stop",
                       "remove",
-                      "removeWithData"
+                      "removeWithData",
+                      "superSeed"
                     ],
                     "type": "string"
                   },

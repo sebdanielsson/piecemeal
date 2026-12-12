@@ -6,7 +6,7 @@ description: Move your torrents from Transmission or qBittorrent to piecemeal, w
 
 # Move from Transmission or qBittorrent
 
-`piecemeal import` reads another client's torrents and adds them, with their save paths, renamed and skipped files, labels or category and tags, stopped state, ratio limits, added and completed times, and transfer totals. Your data stays where it is.
+`piecemeal import` reads another client's torrents and adds them, with their save paths, renamed and skipped files, labels or category and tags, stopped state, ratio limits, speed limits, added and completed times, and transfer totals; and from qBittorrent, super seeding. Your data stays where it is.
 
 Stop piecemeal first. The other client can keep running while you import, but stop it before piecemeal starts seeding the same files.
 

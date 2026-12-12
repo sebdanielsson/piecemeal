@@ -68,11 +68,14 @@ func (s *Server) defaultSavePath(w http.ResponseWriter, r *http.Request) {
 }
 
 // seedGoalAction maps piecemeal's seed goal action to qBittorrent's
-// max_ratio_act: 0 stop, 1 remove, 3 remove with content.
+// max_ratio_act: 0 stop, 1 remove, 2 enable super seeding, 3 remove with
+// content.
 func seedGoalAction(a string) int {
 	switch a {
 	case "remove":
 		return 1
+	case "superSeed":
+		return 2
 	case "removeWithData":
 		return 3
 	default:

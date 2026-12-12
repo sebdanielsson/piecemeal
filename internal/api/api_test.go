@@ -230,8 +230,25 @@ func TestTorrentLifecycle(t *testing.T) {
 		updated.SeedGoals.Action != action || updated.SeedGoals.Mode != mode {
 		t.Fatalf("after setting the action and mode: %+v", updated)
 	}
-	bad := "superSeed"
+	bad := "pause"
 	s.do(http.MethodPatch, "/torrents/"+testHash, UpdateTorrentRequest{SeedGoalAction: &bad}, http.StatusUnprocessableEntity, nil, csrf...)
+
+	// Per-torrent speed limits and super seeding.
+	down, on := int64(65536), true
+	s.do(http.MethodPatch, "/torrents/"+testHash, UpdateTorrentRequest{DownloadLimit: &down, SuperSeeding: &on}, http.StatusOK, &updated, csrf...)
+	if updated.DownloadLimit != down || updated.UploadLimit != 0 || !updated.SuperSeeding {
+		t.Fatalf("after setting limits and super seeding: %+v", updated)
+	}
+	negative := int64(-1)
+	s.do(http.MethodPatch, "/torrents/"+testHash, UpdateTorrentRequest{UploadLimit: &negative}, http.StatusUnprocessableEntity, nil, csrf...)
+	up := int64(1024)
+	s.do(http.MethodPost, "/torrents/actions", BulkAction{Hashes: []string{"all"}, Action: "setLimits", UploadLimit: &up}, http.StatusNoContent, nil, csrf...)
+	s.do(http.MethodPost, "/torrents/actions", BulkAction{Hashes: []string{testHash}, Action: "setSuperSeeding"}, http.StatusNoContent, nil, csrf...)
+	s.do(http.MethodPost, "/torrents/actions", BulkAction{Hashes: []string{testHash}, Action: "setLimits"}, http.StatusUnprocessableEntity, nil, csrf...)
+	s.do(http.MethodGet, "/torrents/"+testHash, nil, http.StatusOK, &updated)
+	if updated.DownloadLimit != down || updated.UploadLimit != up || updated.SuperSeeding {
+		t.Fatalf("after the bulk actions: %+v", updated)
+	}
 
 	s.do(http.MethodPost, "/torrents/"+testHash+"/start", nil, http.StatusOK, &updated, csrf...)
 	if updated.State != engine.StateMetadata {

@@ -19,6 +19,8 @@ const (
 	ActionStop           = "stop"
 	ActionRemove         = "remove"
 	ActionRemoveWithData = "removeWithData"
+	// ActionSuperSeed turns on super seeding and keeps seeding.
+	ActionSuperSeed = "superSeed"
 )
 
 // How a torrent's goals combine: it reaches them when any one is met, or
@@ -37,7 +39,7 @@ type SeedGoals struct {
 	RatioLimit               float64 `json:"ratioLimit"`
 	SeedingTimeLimit         int64   `json:"seedingTimeLimit" doc:"Minutes."`
 	InactiveSeedingTimeLimit int64   `json:"inactiveSeedingTimeLimit" doc:"Minutes."`
-	Action                   string  `json:"action" enum:"stop,remove,removeWithData"`
+	Action                   string  `json:"action" enum:"stop,remove,removeWithData,superSeed"`
 	Mode                     string  `json:"mode" enum:"any,all"`
 }
 
@@ -54,7 +56,7 @@ type ShareLimits struct {
 }
 
 func validAction(a string, allowDefault bool) bool {
-	return slices.Contains([]string{ActionStop, ActionRemove, ActionRemoveWithData}, a) ||
+	return slices.Contains([]string{ActionStop, ActionRemove, ActionRemoveWithData, ActionSuperSeed}, a) ||
 		(allowDefault && a == ActionDefault)
 }
 
@@ -160,7 +162,8 @@ func (e *Engine) SetShareLimits(ctx context.Context, l ShareLimits, hashes ...st
 }
 
 // enforceSeedGoals stops or removes complete torrents that reached their
-// seeding goals, each as its own goals say.
+// seeding goals, or turns on their super seeding, each as its own goals
+// say.
 func (e *Engine) enforceSeedGoals() {
 	s := e.settings.Get()
 	now := time.Now().Unix()
@@ -180,13 +183,17 @@ func (e *Engine) enforceSeedGoals() {
 		if lastActive := max(m.rec.LastActivityAt, m.rec.CompletedAt); lastActive > 0 {
 			inactive = now - lastActive
 		}
+		// A torrent already super seeding has nothing more to do.
+		if g.Action == ActionSuperSeed && m.rec.SuperSeeding {
+			continue
+		}
 		if g.reached(r, m.rec.SeedingSeconds, inactive) {
 			reached[g.Action] = append(reached[g.Action], m.rec.InfoHash)
 		}
 	}
 	e.mu.Unlock()
 	ctx := e.ctxOrBackground()
-	for _, action := range []string{ActionStop, ActionRemove, ActionRemoveWithData} {
+	for _, action := range []string{ActionStop, ActionRemove, ActionRemoveWithData, ActionSuperSeed} {
 		hashes := reached[action]
 		if len(hashes) == 0 {
 			continue
@@ -198,6 +205,8 @@ func (e *Engine) enforceSeedGoals() {
 			err = e.Remove(ctx, false, hashes...)
 		case ActionRemoveWithData:
 			err = e.Remove(ctx, true, hashes...)
+		case ActionSuperSeed:
+			err = e.SetSuperSeeding(ctx, true, hashes...)
 		default:
 			err = e.Stop(ctx, hashes...)
 		}

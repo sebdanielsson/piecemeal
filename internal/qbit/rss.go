@@ -251,21 +251,8 @@ func (s *Server) rssSetRule(w http.ResponseWriter, r *http.Request) {
 	// rule with every field at its default.
 	var def map[string]json.RawMessage
 	_ = json.Unmarshal([]byte(r.FormValue("ruleDef")), &def)
-	if wantsSuperSeeding(def) {
-		refuseSuperSeeding(w)
-		return
-	}
 	s.rss.SetRule(r.Context(), r.FormValue("ruleName"), decodeRule(def))
 	done(w)
-}
-
-// wantsSuperSeeding reports whether a rule definition's torrents would
-// turn on super seeding at their seeding goals, which piecemeal can't do.
-func wantsSuperSeeding(def map[string]json.RawMessage) bool {
-	var params map[string]json.RawMessage
-	var action string
-	return getJSON(def, "torrentParams", &params) && getJSON(params, "share_limit_action", &action) &&
-		action == superSeeding
 }
 
 func (s *Server) rssRenameRule(w http.ResponseWriter, r *http.Request) {
@@ -362,10 +349,6 @@ func (s *Server) rssImportRules(w http.ResponseWriter, r *http.Request) {
 		raw, _ := json.Marshal(v)
 		var def map[string]json.RawMessage
 		_ = json.Unmarshal(raw, &def)
-		if wantsSuperSeeding(def) {
-			refuseSuperSeeding(w)
-			return
-		}
 		decoded[name] = decodeRule(def)
 	}
 	for name, rule := range decoded {
