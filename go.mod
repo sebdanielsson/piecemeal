@@ -1,6 +1,6 @@
 module github.com/sebdanielsson/piecemeal
 
-go 1.27.4
+go 1.27.5
 
 // The web UI lives in this module's tree; keep go ./... out of its npm dependencies.
 ignore ./web/node_modules
@@ -18,7 +18,7 @@ require (
 	github.com/pressly/goose/v3 v3.30.2
 	github.com/prometheus/client_golang v1.25.0
 	golang.org/x/crypto v0.60.0
-	golang.org/x/net v0.63.0
+	golang.org/x/net v0.64.0
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/sync v0.25.0
 	golang.org/x/sys v0.50.0
