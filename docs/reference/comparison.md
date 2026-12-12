@@ -10,8 +10,8 @@ If something here is wrong or out of date, [open an issue](https://github.com/se
 
 ## Which one should you pick?
 
-- **piecemeal** if Radarr, Sonarr and Prowlarr drive your downloads on a server, several people use it, and you want SSO, scoped API keys, metrics and VPN port forwarding built in. Not if you need per-torrent speed limits, a search engine, or a private tracker that only allows clients on its list.
-- **qBittorrent** if you want the most features: search, I2P, per-torrent limits, super seeding and SSL torrents, a desktop app, and a client private trackers widely allow. The \*arrs support it best, which is why piecemeal speaks its API.
+- **piecemeal** if Radarr, Sonarr and Prowlarr drive your downloads on a server, several people use it, and you want SSO, scoped API keys, metrics and VPN port forwarding built in. Not if you need a search engine, I2P, or a private tracker that only allows clients on its list.
+- **qBittorrent** if you want the most features: search, I2P and SSL torrents, a desktop app, and a client private trackers widely allow. The \*arrs support it best, which is why piecemeal speaks its API.
 - **Transmission** if you want something small and simple with a web UI that works well on a phone. It has no RSS, no search and no categories, and the \*arrs use its labels instead.
 - **Deluge** if you want plugins or the desktop thin client against a daemon. It has had no release since April 2025.
 
@@ -59,9 +59,9 @@ If something here is wrong or out of date, [open an issue](https://github.com/se
 | | piecemeal | qBittorrent | Transmission | Deluge |
 | --- | --- | --- | --- | --- |
 | Global speed limits | Yes, with alternative limits on a schedule | Yes, with alternative limits on a schedule | Yes, with alternative limits on a schedule | Yes; a schedule with the bundled Scheduler plugin |
-| Per-torrent speed limits | No ([#43](https://github.com/sebdanielsson/piecemeal/issues/43)) | Yes | Yes; not in the web UI | Yes |
+| Per-torrent speed limits | Yes | Yes | Yes; not in the web UI | Yes |
 | Queueing | Yes | Yes | Yes; the web UI sets only the download queue | Yes |
-| Seeding goals | Ratio, seeding time and idle time, any or all of them, per torrent, category or globally; stop, remove, or remove with data | Ratio, seeding time and idle time, any or all of them, per torrent, category or globally; stop, remove, remove with data, or super seed | Ratio and idle time; stop | Ratio; stop, or remove |
+| Seeding goals | Ratio, seeding time and idle time, any or all of them, per torrent, category or globally; stop, remove, remove with data, or super seed | Ratio, seeding time and idle time, any or all of them, per torrent, category or globally; stop, remove, remove with data, or super seed | Ratio and idle time; stop | Ratio; stop, or remove |
 | Sequential download | Yes | Yes | Yes (4.1 and later); not in the web UI | Yes; in the web UI, when adding |
 | First and last pieces first | Yes | Yes | Through sequential download | Yes |
 | File priorities and skipping files | Yes | Yes | Yes | Yes |
@@ -83,7 +83,7 @@ If something here is wrong or out of date, [open an issue](https://github.com/se
 | Peer proxy | HTTP, SOCKS5; the DHT and uTP are off while peers go through it ([Proxy](../guides/proxy.md)) | HTTP, SOCKS4, SOCKS5 | No; an HTTP proxy for trackers and web seeds only | HTTP, SOCKS4, SOCKS5, I2P |
 | I2P | No ([#47](https://github.com/sebdanielsson/piecemeal/issues/47)) | Yes (experimental) | No | As a proxy |
 | IP filter | A filter file and banned addresses | A filter file and banned addresses | A blocklist URL, updated automatically | Blocklist plugin, from a URL, updated automatically |
-| Super seeding | No ([#46](https://github.com/sebdanielsson/piecemeal/issues/46)) | Yes | No | Yes |
+| Super seeding | Yes | Yes | No | Yes |
 | SSL torrents | No ([#48](https://github.com/sebdanielsson/piecemeal/issues/48)) | Yes | No | No |
 | BitTorrent v2 and hybrid torrents | Yes, in the engine; less tested than v1 | Yes | Hybrids through their v1 side; pure v2 torrents are refused | Depends on the libtorrent it's built with |
 | Web seeds | Yes, editable | Yes, editable (5.1 and later) | Yes | Used, but not shown |

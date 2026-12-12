@@ -12,8 +12,8 @@ piecemeal's web UI is at `/`, built into the binary. It updates live over server
 
 - **The list** shows every torrent with its size, progress, state, rates, ETA, ratio, category and more. Choose which columns to show, resize them, sort by any of them, and search by name.
 - **The sidebar** filters by state (downloading, seeding, completed, stopped, active, inactive, stalled, checking, errored), category, tag and tracker, with a count beside each.
-- **Select** one torrent, a range with Shift, or all of them, and act on them from the toolbar or a right-click menu: start, stop, force-start, recheck, reannounce, set the category and tags, move the data or change the incomplete folder, turn automatic management on or off, move them in the queue, copy magnet links, export the `.torrent`, or remove them, with or without their data.
-- **Details** open below the list: transfer totals, torrent information and options such as seeding goals, files (set priorities, skip files, rename files and folders), peers, trackers (add, edit and remove), and a live map of the pieces.
+- **Select** one torrent, a range with Shift, or all of them, and act on them from the toolbar or a right-click menu: start, stop, force-start, recheck, reannounce, set the category and tags, move the data or change the incomplete folder, turn automatic management on or off, set their speed limits, turn super seeding on or off, move them in the queue, copy magnet links, export the `.torrent`, or remove them, with or without their data.
+- **Details** open below the list: transfer totals, torrent information and options such as speed limits, super seeding and seeding goals, files (set priorities, skip files, rename files and folders), peers, trackers (add, edit and remove), and a live map of the pieces.
 - **Add** torrents from magnet links, URLs or `.torrent` files, choosing the category, tags, save path or automatic management, incomplete folder, content layout and whether to start. Drop `.torrent` files anywhere on the page, or paste magnet links, to add them.
 
 ## Everything else

@@ -25,6 +25,9 @@ export interface TorrentActionInput {
   savePath?: string;
   incompletePath?: string;
   autoManaged?: boolean;
+  downloadLimit?: number;
+  uploadLimit?: number;
+  superSeeding?: boolean;
 }
 
 const actionVerbs: Record<BulkActionName, string> = {
@@ -40,6 +43,8 @@ const actionVerbs: Record<BulkActionName, string> = {
   move: "Moving",
   setIncompletePath: "Set the incomplete folder of",
   setAutoManaged: "Changed the management of",
+  setLimits: "Set the speed limits of",
+  setSuperSeeding: "Changed super seeding of",
   queueTop: "Moved to the top of the queue:",
   queueBottom: "Moved to the bottom of the queue:",
   queueUp: "Moved up the queue:",
@@ -65,6 +70,9 @@ export function useTorrentAction() {
             savePath: input.savePath,
             incompletePath: input.incompletePath,
             autoManaged: input.autoManaged,
+            downloadLimit: input.downloadLimit,
+            uploadLimit: input.uploadLimit,
+            superSeeding: input.superSeeding,
           },
         }),
       );

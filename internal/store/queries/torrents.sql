@@ -7,7 +7,7 @@ INSERT INTO torrents (
     sequential, first_last_piece, queue_position, uploaded, downloaded, seeding_seconds, active_seconds,
     last_activity_at, ratio_limit, seeding_time_limit, inactive_seeding_time_limit, file_priorities,
     error, trackers, web_seeds, file_paths, content_layout, comment, seed_goal_action, seed_goal_mode,
-    incomplete_path, in_incomplete_path, auto_managed
+    incomplete_path, in_incomplete_path, auto_managed, download_limit, upload_limit, super_seeding
 ) VALUES (
     sqlc.arg(info_hash), sqlc.arg(name), sqlc.arg(magnet), sqlc.arg(metainfo), sqlc.arg(save_path),
     sqlc.arg(category), sqlc.arg(added_at), sqlc.arg(completed_at), sqlc.arg(stopped), sqlc.arg(forced),
@@ -17,7 +17,8 @@ INSERT INTO torrents (
     sqlc.arg(file_priorities), sqlc.arg(error),
     sqlc.arg(trackers), sqlc.arg(web_seeds), sqlc.arg(file_paths), sqlc.arg(content_layout),
     sqlc.narg(comment), sqlc.arg(seed_goal_action), sqlc.arg(seed_goal_mode),
-    sqlc.arg(incomplete_path), sqlc.arg(in_incomplete_path), sqlc.arg(auto_managed)
+    sqlc.arg(incomplete_path), sqlc.arg(in_incomplete_path), sqlc.arg(auto_managed),
+    sqlc.arg(download_limit), sqlc.arg(upload_limit), sqlc.arg(super_seeding)
 )
 ON CONFLICT (info_hash) DO UPDATE SET
     name = excluded.name,
@@ -50,7 +51,10 @@ ON CONFLICT (info_hash) DO UPDATE SET
     seed_goal_mode = excluded.seed_goal_mode,
     incomplete_path = excluded.incomplete_path,
     in_incomplete_path = excluded.in_incomplete_path,
-    auto_managed = excluded.auto_managed;
+    auto_managed = excluded.auto_managed,
+    download_limit = excluded.download_limit,
+    upload_limit = excluded.upload_limit,
+    super_seeding = excluded.super_seeding;
 
 -- name: DeleteTorrent :exec
 DELETE FROM torrents WHERE info_hash = sqlc.arg(info_hash);

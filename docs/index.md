@@ -19,8 +19,9 @@ The torrent engine is [anacrolix/torrent](https://github.com/anacrolix/torrent),
 - **Users and SSO.** A local admin from configuration, plus users from any OpenID Connect provider, with admin and allowed groups. API keys are scoped: full, qBittorrent API only, or read-only.
 - **RSS.** Feeds in folders, and download rules with qBittorrent's matching: wildcards or regular expressions, episode filters and the smart episode filter.
 - **Categories and paths.** Categories give their torrents a save path and seeding goals. Keep incomplete downloads in a folder of their own, and let automatic torrent management move a torrent's data when its category changes, as in qBittorrent.
-- **Queueing and seeding goals.** Limit how many torrents download and seed at once, and stop or remove torrents at a ratio, a seeding time or an idle time, or only once every goal is met. Set goals globally, per category or per torrent.
-- **Speed limits and schedule.** Global and alternative limits, with a schedule that switches between them.
+- **Queueing and seeding goals.** Limit how many torrents download and seed at once, and stop or remove torrents, or turn on super seeding, at a ratio, a seeding time or an idle time, or only once every goal is met. Set goals globally, per category or per torrent.
+- **Speed limits and schedule.** Global and alternative limits, with a schedule that switches between them, and limits of a torrent's own on top.
+- **Super seeding.** As a torrent's first seed, offer each peer one piece at a time so the swarm gets a full copy sooner (BEP 16).
 - **VPN-friendly.** Run in a WireGuard container's network namespace and forward the peer port with NAT-PMP; piecemeal follows the port when the VPN changes it.
 - **Safe by default.** Save paths are confined to allowed directories, fetches by URL refuse private addresses, sign-ins are rate limited, and every request from a browser is checked for CSRF. See [Security](reference/security.md).
 - **Operable.** Prometheus metrics, health and readiness endpoints, structured logs, an in-app log and audit log, online backups, and import from Transmission and qBittorrent.
@@ -29,8 +30,7 @@ The torrent engine is [anacrolix/torrent](https://github.com/anacrolix/torrent),
 
 Some things piecemeal doesn't have, so you know before you move:
 
-- **Per-torrent speed limits.** anacrolix/torrent only limits the whole client, so piecemeal has global and alternative limits but none per torrent ([#43](https://github.com/sebdanielsson/piecemeal/issues/43)).
-- **Super seeding, I2P and SSL torrents** aren't supported ([#46](https://github.com/sebdanielsson/piecemeal/issues/46), [#47](https://github.com/sebdanielsson/piecemeal/issues/47), [#48](https://github.com/sebdanielsson/piecemeal/issues/48)). Their qBittorrent API endpoints answer that they aren't.
+- **I2P and SSL torrents** aren't supported ([#47](https://github.com/sebdanielsson/piecemeal/issues/47), [#48](https://github.com/sebdanielsson/piecemeal/issues/48)). Their qBittorrent API endpoints answer that they aren't.
 - **Tracker status.** Trackers show as "not contacted", because anacrolix/torrent doesn't report announce results ([#44](https://github.com/sebdanielsson/piecemeal/issues/44)).
 
 The [qBittorrent compatibility](reference/qbittorrent-compat.md) page lists every qBittorrent endpoint and how piecemeal handles it.

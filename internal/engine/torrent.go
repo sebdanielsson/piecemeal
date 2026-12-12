@@ -21,8 +21,8 @@ import (
 	g "github.com/anacrolix/generics"
 	"github.com/anacrolix/torrent"
 	"github.com/anacrolix/torrent/metainfo"
-	"github.com/anacrolix/torrent/tracker"
 	"github.com/anacrolix/torrent/types"
+	"golang.org/x/time/rate"
 
 	"github.com/sebdanielsson/piecemeal/internal/store"
 )
@@ -58,6 +58,8 @@ type managed struct {
 	// seqFrom is where the search for the next missing piece starts, for
 	// sequential download.
 	seqFrom int
+	// down and up are the torrent's own rate limiters; see limiters.
+	down, up *rate.Limiter
 	// check is where the torrent is in the check queue (see check.go);
 	// checkAll hashes every piece, for a recheck; checkSeq orders the queue.
 	check    checkState
@@ -178,6 +180,7 @@ func (m *managed) params() store.UpsertTorrentParams {
 		ContentLayout:  cmp.Or(r.ContentLayout, LayoutOriginal),
 		SeedGoalAction: cmp.Or(r.SeedGoalAction, ActionDefault), SeedGoalMode: cmp.Or(r.SeedGoalMode, ModeDefault),
 		IncompletePath: r.IncompletePath, InIncompletePath: r.InIncompletePath, AutoManaged: r.AutoManaged,
+		DownloadLimit: r.DownloadLimit, UploadLimit: r.UploadLimit, SuperSeeding: r.SuperSeeding,
 	}
 }
 
@@ -237,6 +240,9 @@ type AddParams struct {
 	// SeedGoalAction and SeedGoalMode; empty is the default.
 	SeedGoalAction string
 	SeedGoalMode   string
+	// Speed limits in bytes per second, 0 for none.
+	DownloadLimit int64
+	UploadLimit   int64
 	// SkipChecking trusts existing data instead of hashing it.
 	SkipChecking bool
 	// ContentLayout is Original (the default), Subfolder or NoSubfolder.
@@ -340,6 +346,9 @@ func (e *Engine) Add(ctx context.Context, p AddParams) (string, error) {
 	if err := validGoals(-2, -2, -2, p.SeedGoalAction, p.SeedGoalMode); err != nil {
 		return "", err
 	}
+	if p.DownloadLimit < 0 || p.UploadLimit < 0 {
+		return "", fmt.Errorf("%w: speed limits must not be negative", ErrInvalid)
+	}
 	stopped := s.AddStopped
 	if p.Stopped != nil {
 		stopped = *p.Stopped
@@ -358,6 +367,7 @@ func (e *Engine) Add(ctx context.Context, p AddParams) (string, error) {
 			ContentLayout:  cmp.Or(p.ContentLayout, LayoutOriginal),
 			SeedGoalAction: cmp.Or(p.SeedGoalAction, ActionDefault),
 			SeedGoalMode:   cmp.Or(p.SeedGoalMode, ModeDefault),
+			DownloadLimit:  p.DownloadLimit, UploadLimit: p.UploadLimit,
 		},
 	}
 	if mib != nil {
@@ -486,16 +496,15 @@ func (e *Engine) attachLocked(m *managed, opts ...attachOpts) error {
 	// A metadata fetch for the same torrent would take this add over.
 	e.takeFetchedLocked(spec.InfoHash)
 
+	// A check transfers nothing until it ends (finishCheckLocked).
+	spec.DisallowDataDownload = checking
+	spec.DisallowDataUpload = checking
+
 	t, _, err := e.client.AddTorrentSpec(spec)
 	if err != nil {
 		return err
 	}
 	if checking {
-		// anacrolix v1.63.0 ignores AddTorrentOpts.DisallowDataDownload and
-		// DisallowDataUpload, so they're set here, while the storage is
-		// still closed and nothing can be transferred.
-		t.DisallowDataDownload()
-		t.DisallowDataUpload()
 		if err := t.OpenStorage(e.ctxOrBackground(), nil); err != nil {
 			t.Drop()
 			e.forgetInfo(m.hash)
@@ -507,6 +516,8 @@ func (e *Engine) attachLocked(m *managed, opts ...attachOpts) error {
 	m.boosted, m.seqFrom = nil, 0
 	m.rec.Error = ""
 	t.SetMaxEstablishedConns(e.settings.Get().MaxConnectionsPerTorrent)
+	t.SetRateLimiters(m.limiters())
+	t.SetSuperSeeding(m.rec.SuperSeeding)
 	// A magnet's storage opens in awaitInfo, even when the metadata is
 	// already here: a fast peer can send it before this line.
 	if t.Info() != nil && !magnet {
@@ -861,60 +872,34 @@ func (e *Engine) Recheck(ctx context.Context, hashes ...string) error {
 	})
 }
 
-// Reannounce asks the trackers and the DHT for peers now, in the
-// background. anacrolix keeps announcing on its own schedule; it has no way
-// to bring that forward, so these are extra announces whose peers are
-// handed to the torrent.
+// Reannounce asks the trackers and, unless the torrent is private, the
+// DHT for peers now. Each HTTP and UDP tracker gets a regular announce
+// whatever interval it asked for, except one whose last announce failed,
+// which keeps its retry delay; the DHT announce runs in the background.
 func (e *Engine) Reannounce(ctx context.Context, hashes ...string) error {
 	return e.each(ctx, hashes, func(m *managed) error {
 		if m.t == nil {
 			return nil
 		}
 		t := m.t
-		mi := t.Metainfo()
-		var trackers []string
-		for _, tier := range mi.UpvertedAnnounceList() {
-			trackers = append(trackers, tier...)
+		t.Reannounce()
+		// BEP 27: a private torrent's peers come from its trackers only.
+		if dhts := e.client.DhtServers(); len(dhts) > 0 && !m.private() {
+			e.wg.Go(func() { e.announceToDHT(t, dhts) })
 		}
-		left := int64(-1)
-		if m.info != nil {
-			size, done := m.wanted()
-			left = max(size-done, 0)
-		}
-		req := tracker.AnnounceRequest{
-			InfoHash: m.hash, PeerId: e.client.PeerID(), Port: uint16(e.port), //nolint:gosec // ports fit in uint16
-			Left: left, Uploaded: m.rec.Uploaded, Downloaded: m.rec.Downloaded, NumWant: 200,
-		}
-		dhts := e.client.DhtServers()
-		e.wg.Go(func() { e.announce(t, trackers, req, dhts) })
 		return nil
 	})
 }
 
-func (e *Engine) announce(t *torrent.Torrent, trackers []string, req tracker.AnnounceRequest, dhts []torrent.DhtServer) {
+// announceToDHT announces t to the DHT servers, and hands the peers they
+// find to it for up to 30 seconds.
+func (e *Engine) announceToDHT(t *torrent.Torrent, dhts []torrent.DhtServer) {
 	ctx, cancel := context.WithTimeout(e.ctxOrBackground(), 30*time.Second)
 	defer cancel()
 	for _, s := range dhts {
 		if _, stop, err := t.AnnounceToDht(s); err == nil {
 			context.AfterFunc(ctx, stop)
 		}
-	}
-	for _, u := range trackers {
-		if !strings.HasPrefix(u, "http") && !strings.HasPrefix(u, "udp") {
-			continue
-		}
-		res, err := tracker.Announce{TrackerUrl: u, Request: req, Context: ctx, UserAgent: "piecemeal"}.Do()
-		if err != nil {
-			e.log.Debug("reannounce", "tracker", u, "error", err)
-			continue
-		}
-		peers := make([]torrent.PeerInfo, 0, len(res.Peers))
-		for _, p := range res.Peers {
-			if ap, ok := p.ToNetipAddrPort(); ok {
-				peers = append(peers, torrent.PeerInfo{Addr: net.TCPAddrFromAddrPort(ap), Source: torrent.PeerSourceTracker})
-			}
-		}
-		t.AddPeers(peers)
 	}
 	<-ctx.Done()
 }
@@ -1206,29 +1191,6 @@ func (e *Engine) AddPeers(ctx context.Context, addrs []string, hashes ...string)
 	})
 }
 
-// dialPendingLocked makes a running torrent dial the peers it knows but
-// isn't connecting to, given its status st from this tick. anacrolix
-// (v1.61.0 and later) opens no connections while its download rate limiter
-// is out of tokens, and only tries again on events such as a peer being
-// added, a piece completing or a connection closing. Peers added in that
-// window, by AddPeers or a magnet's x.pe, were never dialled when the
-// torrent had no other activity (issue #37). Setting the connection limit
-// to its current value makes anacrolix try now; nothing is dialled that it
-// wouldn't dial on its next event.
-func (e *Engine) dialPendingLocked(m *managed, st *Torrent, maxConns int) {
-	connected := st.Seeds + st.Peers
-	// The status counts known peers, including those being dialled, as
-	// SwarmPeers. Only look closer when some aren't connected and there is
-	// room for them.
-	if m.t == nil || connected >= maxConns || st.SwarmPeers <= connected {
-		return
-	}
-	// A dial in progress makes anacrolix try again when it ends.
-	if ts := m.t.Stats(); ts.PendingPeers > 0 && ts.HalfOpenPeers == 0 {
-		m.t.SetMaxEstablishedConns(maxConns)
-	}
-}
-
 // saveLocked writes a torrent's record now.
 func (e *Engine) saveLocked(m *managed) {
 	if err := e.store.UpsertTorrent(e.ctxOrBackground(), m.params()); err != nil {
@@ -1251,18 +1213,15 @@ func (e *Engine) markCompleteLocked(m *managed) {
 	}
 }
 
-// magnetSpec parses a magnet URI, which must name an info hash: anacrolix
-// parses one without and then panics adding it. A v2-only magnet is keyed
-// by its truncated v2 hash, as anacrolix keys it.
+// magnetSpec parses a magnet URI; anacrolix refuses one without an info
+// hash. A v2-only magnet is keyed by its truncated v2 hash, as anacrolix
+// keys it.
 func magnetSpec(uri string) (*torrent.TorrentSpec, error) {
 	spec, err := torrent.TorrentSpecFromMagnetUri(uri)
 	if err != nil {
 		return nil, fmt.Errorf("%w: magnet URI: %w", ErrInvalid, err)
 	}
 	if spec.InfoHash.IsZero() {
-		if !spec.InfoHashV2.Ok {
-			return nil, fmt.Errorf("%w: the magnet URI has no info hash", ErrInvalid)
-		}
 		spec.InfoHash = *spec.InfoHashV2.Value.ToShort()
 	}
 	return spec, nil

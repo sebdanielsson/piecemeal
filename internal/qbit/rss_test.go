@@ -125,8 +125,16 @@ func TestRSSFeeds(t *testing.T) {
 		t.Fatalf("rule: %v", rule)
 	}
 	superSeed := `{"torrentParams":{"share_limit_action":"EnableSuperSeeding"}}`
-	expect(t, "setRule with super seeding", e.post("rss/setRule", url.Values{"ruleName": {"Seed"}, "ruleDef": {superSeed}}), http.StatusConflict)
-	expect(t, "import with super seeding", e.importRules([]byte(`{"Seed":`+superSeed+`}`)), http.StatusConflict)
+	expect(t, "setRule with super seeding", e.post("rss/setRule", url.Values{"ruleName": {"Seed"}, "ruleDef": {superSeed}}), http.StatusOK)
+	expect(t, "import with super seeding", e.importRules([]byte(`{"Seed2":`+superSeed+`}`)), http.StatusNoContent)
+	rules = nil
+	e.get("rss/rules").json(t, &rules)
+	for _, name := range []string{"Seed", "Seed2"} {
+		if p := rules[name]["torrentParams"].(map[string]any); p["share_limit_action"] != "EnableSuperSeeding" {
+			t.Fatalf("rule %s: %v", name, p)
+		}
+		expect(t, "removeRule "+name, e.post("rss/removeRule", url.Values{"ruleName": {name}}), http.StatusOK)
+	}
 	var matching map[string][]string
 	e.get("rss/matchingArticles?ruleName=Show").json(t, &matching)
 	if len(matching["Renamed"]) != 2 {

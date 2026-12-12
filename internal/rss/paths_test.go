@@ -43,3 +43,28 @@ func TestApplyPaths(t *testing.T) {
 		}
 	}
 }
+
+// TestApplyLimits maps a rule's qBittorrent download_limit and
+// upload_limit onto the torrents it adds.
+func TestApplyLimits(t *testing.T) {
+	for _, tc := range []struct {
+		extra    string
+		down, up int64
+	}{
+		{`{}`, 0, 0},
+		{`{"download_limit":-1,"upload_limit":-1}`, 0, 0},
+		{`{"download_limit":4096,"upload_limit":0}`, 4096, 0},
+		{`{"upload_limit":2048}`, 0, 2048},
+		{`{"download_limit":"fast","upload_limit":1.5}`, 0, 0},
+	} {
+		var o AddOptions
+		if err := json.Unmarshal([]byte(tc.extra), &o.Extra); err != nil {
+			t.Fatal(err)
+		}
+		var p engine.AddParams
+		o.applyLimits(&p)
+		if p.DownloadLimit != tc.down || p.UploadLimit != tc.up {
+			t.Errorf("%s: %d, %d; want %d, %d", tc.extra, p.DownloadLimit, p.UploadLimit, tc.down, tc.up)
+		}
+	}
+}

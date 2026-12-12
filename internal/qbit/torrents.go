@@ -145,6 +145,14 @@ type Torrent struct {
 	Upspeed                  int64   `json:"upspeed"`
 }
 
+// unlimited maps piecemeal's 0-is-none speed limits to qBittorrent's -1.
+func unlimited(v int64) int64 {
+	if v <= 0 {
+		return -1
+	}
+	return v
+}
+
 func eta(t engine.Torrent) int64 {
 	if t.ETA < 0 {
 		return infinity
@@ -186,7 +194,7 @@ func (s *Server) torrent(t engine.Torrent) Torrent {
 		PiecesNum: t.Pieces,
 		AddedOn:   t.AddedAt, AmountLeft: max(t.Size-t.Completed, 0), AutoTMM: t.AutoManaged, Category: t.Category,
 		Comment: t.Comment, Completed: t.Completed, CompletionOn: completedOn, ContentPath: t.ContentPath,
-		DlLimit: -1, Dlspeed: t.DownRate, DownloadPath: t.IncompletePath, Downloaded: t.Downloaded,
+		DlLimit: unlimited(t.DownloadLimit), Dlspeed: t.DownRate, DownloadPath: t.IncompletePath, Downloaded: t.Downloaded,
 		DownloadedSession: t.SessionDown, ETA: eta(t), FLPiecePrio: t.FirstLast, ForceStart: t.Forced,
 		HasMetadata: t.HasMetadata, Hash: t.Hash, InactiveSeedingTimeLimit: t.InactiveSeedingTimeLimit,
 		InfohashV1: t.Hash, LastActivity: t.LastActive, MagnetURI: magnet(t),
@@ -199,10 +207,10 @@ func (s *Server) torrent(t engine.Torrent) Torrent {
 		NumLeechs: t.Peers, NumSeeds: t.Seeds, Priority: queuePriority(t, st.QueueingEnabled), Private: t.Private, Progress: t.Progress,
 		Ratio: ratio(t.Ratio), RatioLimit: t.RatioLimit, RootPath: t.RootPath, SavePath: t.SavePath,
 		SeedingTime: t.SeedingTime, SeedingTimeLimit: t.SeedingTimeLimit, SeenComplete: completedOn,
-		SeqDl: t.Sequential, ShareLimitAction: shareLimitAction(t.SeedGoalAction),
+		SeqDl: t.Sequential, SuperSeeding: t.SuperSeeding, ShareLimitAction: shareLimitAction(t.SeedGoalAction),
 		ShareLimitsMode: shareLimitsMode(t.SeedGoalMode), Size: t.Size,
 		State: State(t), Tags: strings.Join(t.Tags, ", "), TimeActive: t.ActiveTime, TotalSize: t.TotalSize,
-		Tracker: t.Tracker, TrackersCount: t.Trackers, UpLimit: -1, Uploaded: t.Uploaded,
+		Tracker: t.Tracker, TrackersCount: t.Trackers, UpLimit: unlimited(t.UploadLimit), Uploaded: t.Uploaded,
 		UploadedSession: t.SessionUp, Upspeed: t.UpRate,
 	}
 }
@@ -406,8 +414,7 @@ func (s *Server) properties(w http.ResponseWriter, r *http.Request) {
 		"piece_size": pieceSize, "comment": t.Comment, "total_wasted": 0,
 		"total_uploaded": t.Uploaded, "total_uploaded_session": t.SessionUp,
 		"total_downloaded": t.Downloaded, "total_downloaded_session": t.SessionDown,
-		// piecemeal has no per-torrent speed limits.
-		"up_limit": -1, "dl_limit": -1,
+		"up_limit": unlimited(t.UploadLimit), "dl_limit": unlimited(t.DownloadLimit),
 		"time_elapsed": t.ActiveTime, "seeding_time": t.SeedingTime,
 		"nb_connections": t.Seeds + t.Peers, "nb_connections_limit": s.settings.Get().MaxConnectionsPerTorrent,
 		"share_ratio": ratio(t.Ratio), "addition_date": t.AddedAt, "completion_date": minusOne(t.CompletedAt),
@@ -638,13 +645,15 @@ func (s *Server) add(w http.ResponseWriter, r *http.Request) {
 	if v, err := strconv.ParseInt(r.FormValue("inactiveSeedingTimeLimit"), 10, 64); err == nil {
 		base.InactiveSeedingTimeLimit = &v
 	}
-	if r.FormValue("shareLimitAction") == superSeeding {
-		refuseSuperSeeding(w)
-		return
-	}
 	base.SeedGoalAction, base.SeedGoalMode = lenientShareLimits(r)
-	// dlLimit and upLimit are ignored: piecemeal has no per-torrent speed
-	// limits.
+	// Bytes per second; 0, a negative number or one that can't be read is
+	// none.
+	if v, err := strconv.ParseInt(r.FormValue("dlLimit"), 10, 64); err == nil && v > 0 {
+		base.DownloadLimit = v
+	}
+	if v, err := strconv.ParseInt(r.FormValue("upLimit"), 10, 64); err == nil && v > 0 {
+		base.UploadLimit = v
+	}
 	if base.Category != "" {
 		if !slices.ContainsFunc(s.engine.Categories(), func(c engine.Category) bool { return c.Name == base.Category }) {
 			// qBittorrent creates a category it doesn't know.
@@ -781,6 +790,45 @@ func (s *Server) hashesAction(fn func(context.Context, ...string) error) func(ht
 	}
 }
 
+// setLimit answers torrents/setDownloadLimit and torrents/setUploadLimit.
+// As in qBittorrent, the limit is in bytes per second, and 0, a negative
+// number or one it can't read is none.
+func (s *Server) setLimit(download bool) func(http.ResponseWriter, *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if err := parseForm(w, r); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		if !required(w, r, "hashes", "limit") {
+			return
+		}
+		limit, _ := strconv.ParseInt(strings.TrimSpace(r.FormValue("limit")), 10, 64)
+		limit = max(limit, 0)
+		s.withHashes(w, r, func(hs []string) error {
+			if download {
+				return s.engine.SetLimits(r.Context(), &limit, nil, hs...)
+			}
+			return s.engine.SetLimits(r.Context(), nil, &limit, hs...)
+		})
+	}
+}
+
+// setSuperSeeding turns super seeding on or off; a value that isn't true
+// is off, as in qBittorrent.
+func (s *Server) setSuperSeeding(w http.ResponseWriter, r *http.Request) {
+	if err := parseForm(w, r); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	if !required(w, r, "hashes", "value") {
+		return
+	}
+	s.withHashes(w, r, func(hs []string) error {
+		v, _ := formBool(r, "value")
+		return s.engine.SetSuperSeeding(r.Context(), v, hs...)
+	})
+}
+
 func (s *Server) setForceStart(w http.ResponseWriter, r *http.Request) {
 	s.withHashes(w, r, func(hs []string) error {
 		v, _ := formBool(r, "value")
@@ -821,10 +869,6 @@ func (s *Server) withHashesStatus(w http.ResponseWriter, r *http.Request, status
 func (s *Server) setShareLimits(w http.ResponseWriter, r *http.Request) {
 	if err := parseForm(w, r); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	if r.FormValue("shareLimitAction") == superSeeding {
-		refuseSuperSeeding(w)
 		return
 	}
 	s.withHashes(w, r, func(hs []string) error {

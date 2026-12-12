@@ -4,7 +4,7 @@ piecemeal is a self-hosted BitTorrent client: a single Go binary built on [anacr
 
 It grows out of the test daemon in [`sebdanielsson/infra` `docker/transmission-wireguard/anacrolix`](https://github.com/sebdanielsson/infra/tree/main/docker/transmission-wireguard/anacrolix), which proved the library on the target host: NAT-PMP port forwarding through a WireGuard VPN, a responsive API under heavy disk load, and 9.7 MiB/s onto a ZFS RAID-Z1 pool once mmap storage was turned off.
 
-Status: all six phases are done, and 1.0 runs on hogsmeade in place of Transmission. One item from Phase 5 is left: per-torrent speed limits wait for anacrolix/torrent to support them ([#43](https://github.com/sebdanielsson/piecemeal/issues/43)). Proxy support came in 1.2 ([#45](https://github.com/sebdanielsson/piecemeal/issues/45)). Release history is in the [changelog](../CHANGELOG.md).
+Status: all six phases are done, and 1.0 runs on hogsmeade in place of Transmission. Per-torrent speed limits, the last item from Phase 5, and super seeding came once anacrolix/torrent v1.64.0 and v1.66.0 supported them ([#43](https://github.com/sebdanielsson/piecemeal/issues/43), [#46](https://github.com/sebdanielsson/piecemeal/issues/46)). Proxy support came in 1.2 ([#45](https://github.com/sebdanielsson/piecemeal/issues/45)). Release history is in the [changelog](../CHANGELOG.md).
 
 ## Goals
 
@@ -18,7 +18,7 @@ Status: all six phases are done, and 1.0 runs on hogsmeade in place of Transmiss
 
 - qBittorrent's search plugin API (`/api/v2/search/*`). Search plugins are Python scripts run by qBittorrent; Prowlarr already covers search.
 - Multi-tenant use. Everyone who can sign in can see and manage every torrent.
-- Features anacrolix/torrent does not have: super seeding, I2P and SSL torrents. Their qBittorrent endpoints exist but answer with a documented "not supported".
+- Features anacrolix/torrent does not have: I2P and SSL torrents. Their qBittorrent endpoints exist but answer with a documented "not supported".
 
 ## Decisions
 
@@ -121,7 +121,7 @@ Target: qBittorrent 5.3.0's WebAPI 2.16.2. piecemeal reports exactly that from P
 | --- | --- | --- | --- |
 | auth | 2 | 2 | `login` (204 with `QBT_SID_<port>` and `SID` cookies) and `logout`. Bearer API keys and Basic credentials accepted on every endpoint; unauthenticated requests get 403, which the *arrs rely on. |
 | app | 17 | 2 (core), 4 (rest) | `version`, `webapiVersion`, `buildInfo`, `preferences` and `setPreferences` mapped onto piecemeal settings. `rotateAPIKey` and `deleteAPIKey` manage the caller's key. `shutdown` and `sendTestEmail` answer "not supported". |
-| torrents | 62 | 2 (Radarr/Sonarr/Prowlarr subset), 4 (rest) | The *arrs call `add`, `info`, `properties`, `files`, `delete`, `categories`, `createCategory`, `setCategory`, `setForceStart`, `setShareLimits`, `topPrio` and `addTags`, plus `auth/login`, `app/webapiVersion` and `app/preferences`. Phase 2 also covers the cheap neighbours: start, stop, tags, category editing, toggles, limits, rename. `setSuperSeeding` and the SSL parameter endpoints answer "not supported". |
+| torrents | 62 | 2 (Radarr/Sonarr/Prowlarr subset), 4 (rest) | The *arrs call `add`, `info`, `properties`, `files`, `delete`, `categories`, `createCategory`, `setCategory`, `setForceStart`, `setShareLimits`, `topPrio` and `addTags`, plus `auth/login`, `app/webapiVersion` and `app/preferences`. Phase 2 also covers the cheap neighbours: start, stop, tags, category editing, toggles, limits, rename. The SSL parameter endpoints answer "not supported". |
 | transfer | 13 | 4 | Global and alternative limits, speed-limit mode, `banPeers`, session start and stop. |
 | sync | 2 | 4 | `maindata` and `torrentPeers` with `rid` deltas, which VueTorrent and qBittorrent's own WebUI depend on. |
 | log | 2 | 4 | From piecemeal's structured log. |

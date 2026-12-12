@@ -65,12 +65,11 @@ func (e *Engine) FetchMetadata(magnet string) (string, []byte, error) {
 		return hash, nil, ErrBusy
 	}
 	spec.Storage = metadataOnly{}
+	spec.DisallowDataDownload, spec.DisallowDataUpload = true, true
 	t, _, err := e.client.AddTorrentSpec(spec)
 	if err != nil {
 		return hash, nil, err
 	}
-	t.DisallowDataDownload()
-	t.DisallowDataUpload()
 	f := &metaFetch{t: t, since: time.Now()}
 	e.metaFetches[ih] = f
 	go e.awaitMetadata(ih, f, t)

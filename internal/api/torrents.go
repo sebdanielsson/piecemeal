@@ -77,10 +77,10 @@ type AddTorrentRequest struct {
 	RatioLimit               *float64 `json:"ratioLimit,omitempty"`
 	SeedingTimeLimit         *int64   `json:"seedingTimeLimit,omitempty" doc:"Minutes."`
 	InactiveSeedingTimeLimit *int64   `json:"inactiveSeedingTimeLimit,omitempty" doc:"Minutes."`
-	SeedGoalAction           string   `json:"seedGoalAction,omitempty" enum:"default,stop,remove,removeWithData" doc:"What happens when the torrent reaches its seeding goals; default follows the category, then the global setting."`
+	SeedGoalAction           string   `json:"seedGoalAction,omitempty" enum:"default,stop,remove,removeWithData,superSeed" doc:"What happens when the torrent reaches its seeding goals; default follows the category, then the global setting."`
 	SeedGoalMode             string   `json:"seedGoalMode,omitempty" enum:"default,any,all" doc:"Whether any goal or all of them must be met; default follows the category, then the global setting."`
-	DownloadLimit            int64    `json:"downloadLimit,omitempty" minimum:"0" deprecated:"true" doc:"Ignored: piecemeal has no per-torrent speed limits. Use the global limits."`
-	UploadLimit              int64    `json:"uploadLimit,omitempty" minimum:"0" deprecated:"true" doc:"Ignored: piecemeal has no per-torrent speed limits. Use the global limits."`
+	DownloadLimit            int64    `json:"downloadLimit,omitempty" minimum:"0" doc:"The torrent's own download limit, bytes per second, 0 for none. The global limit applies as well."`
+	UploadLimit              int64    `json:"uploadLimit,omitempty" minimum:"0" doc:"The torrent's own upload limit, bytes per second, 0 for none. The global limit applies as well."`
 	SkipChecking             bool     `json:"skipChecking,omitempty" doc:"Trust data already on disk instead of verifying it."`
 	ContentLayout            string   `json:"contentLayout,omitempty" enum:"Original,Subfolder,NoSubfolder" doc:"Original keeps the torrent's own layout, Subfolder puts a single file in a folder, NoSubfolder drops the top folder."`
 }
@@ -109,10 +109,11 @@ type UpdateTorrentRequest struct {
 	RatioLimit               *float64  `json:"ratioLimit,omitempty" doc:"-2 follows the category, then the global setting; -1 is unlimited."`
 	SeedingTimeLimit         *int64    `json:"seedingTimeLimit,omitempty" doc:"Minutes. -2 follows the category, then the global setting; -1 is unlimited."`
 	InactiveSeedingTimeLimit *int64    `json:"inactiveSeedingTimeLimit,omitempty" doc:"Minutes. -2 follows the category, then the global setting; -1 is unlimited."`
-	SeedGoalAction           *string   `json:"seedGoalAction,omitempty" enum:"default,stop,remove,removeWithData" doc:"What happens when the torrent reaches its seeding goals; default follows the category, then the global setting."`
+	SeedGoalAction           *string   `json:"seedGoalAction,omitempty" enum:"default,stop,remove,removeWithData,superSeed" doc:"What happens when the torrent reaches its seeding goals; default follows the category, then the global setting."`
 	SeedGoalMode             *string   `json:"seedGoalMode,omitempty" enum:"default,any,all" doc:"Whether any goal or all of them must be met; default follows the category, then the global setting."`
-	DownloadLimit            *int64    `json:"downloadLimit,omitempty" minimum:"0" deprecated:"true" doc:"Ignored: piecemeal has no per-torrent speed limits. Use the global limits."`
-	UploadLimit              *int64    `json:"uploadLimit,omitempty" minimum:"0" deprecated:"true" doc:"Ignored: piecemeal has no per-torrent speed limits. Use the global limits."`
+	DownloadLimit            *int64    `json:"downloadLimit,omitempty" minimum:"0" doc:"The torrent's own download limit, bytes per second, 0 for none. The global limit applies as well."`
+	UploadLimit              *int64    `json:"uploadLimit,omitempty" minimum:"0" doc:"The torrent's own upload limit, bytes per second, 0 for none. The global limit applies as well."`
+	SuperSeeding             *bool     `json:"superSeeding,omitempty" doc:"Super seeding (BEP 16): while the torrent is complete, peers that connect from then on are offered one piece at a time."`
 }
 
 type updateTorrentInput struct {
@@ -128,7 +129,7 @@ type deleteTorrentInput struct {
 // BulkAction applies an action to several torrents.
 type BulkAction struct {
 	Hashes     []string `json:"hashes" minItems:"1" doc:"Infohashes, or [\"all\"]."`
-	Action     string   `json:"action" enum:"start,stop,forceStart,recheck,reannounce,remove,setCategory,addTags,removeTags,move,setIncompletePath,setAutoManaged,queueTop,queueBottom,queueUp,queueDown"`
+	Action     string   `json:"action" enum:"start,stop,forceStart,recheck,reannounce,remove,setCategory,addTags,removeTags,move,setIncompletePath,setAutoManaged,setLimits,setSuperSeeding,queueTop,queueBottom,queueUp,queueDown"`
 	DeleteData bool     `json:"deleteData,omitempty" doc:"With remove: also delete the files."`
 	SavePath   string   `json:"savePath,omitempty" doc:"With move: where to move the data; empty keeps the save path when incompletePath is given."`
 	Category   string   `json:"category,omitempty" doc:"With setCategory; empty removes the category."`
@@ -136,6 +137,10 @@ type BulkAction struct {
 
 	IncompletePath *string `json:"incompletePath,omitempty" doc:"With setIncompletePath: the incomplete folder, empty for none. With move: also change the incomplete folder, in the same move."`
 	AutoManaged    bool    `json:"autoManaged,omitempty" doc:"With setAutoManaged: on or off."`
+
+	DownloadLimit *int64 `json:"downloadLimit,omitempty" minimum:"0" doc:"With setLimits: each torrent's own download limit, bytes per second, 0 for none; absent leaves it."`
+	UploadLimit   *int64 `json:"uploadLimit,omitempty" minimum:"0" doc:"With setLimits: each torrent's own upload limit, bytes per second, 0 for none; absent leaves it."`
+	SuperSeeding  bool   `json:"superSeeding,omitempty" doc:"With setSuperSeeding: on or off."`
 }
 
 type bulkInput struct{ Body BulkAction }
@@ -432,6 +437,7 @@ func (a *API) addTorrent(ctx context.Context, req AddTorrentRequest) (*addTorren
 		InactiveSeedingTimeLimit: req.InactiveSeedingTimeLimit, SkipChecking: req.SkipChecking,
 		ContentLayout: req.ContentLayout, SeedGoalAction: req.SeedGoalAction, SeedGoalMode: req.SeedGoalMode,
 		IncompletePath: req.IncompletePath, AutoManaged: req.AutoManaged,
+		DownloadLimit: req.DownloadLimit, UploadLimit: req.UploadLimit,
 	}
 	if req.URL != "" {
 		res, err := a.Fetcher.Get(ctx, req.URL)
@@ -514,6 +520,12 @@ func (a *API) updateTorrent(ctx context.Context, hash string, u UpdateTorrentReq
 		}
 		errs = append(errs, e.SetShareLimits(ctx, l, hash))
 	}
+	if u.DownloadLimit != nil || u.UploadLimit != nil {
+		errs = append(errs, e.SetLimits(ctx, u.DownloadLimit, u.UploadLimit, hash))
+	}
+	if u.SuperSeeding != nil {
+		errs = append(errs, e.SetSuperSeeding(ctx, *u.SuperSeeding, hash))
+	}
 	if u.Comment != nil {
 		errs = append(errs, e.SetComment(ctx, *u.Comment, hash))
 	}
@@ -588,6 +600,13 @@ func (a *API) bulk(ctx context.Context, b BulkAction) error {
 		return e.SetIncompletePath(ctx, path, h...)
 	case "setAutoManaged":
 		return e.SetAutoManaged(ctx, b.AutoManaged, h...)
+	case "setLimits":
+		if b.DownloadLimit == nil && b.UploadLimit == nil {
+			return fmt.Errorf("%w: setLimits needs downloadLimit or uploadLimit", engine.ErrInvalid)
+		}
+		return e.SetLimits(ctx, b.DownloadLimit, b.UploadLimit, h...)
+	case "setSuperSeeding":
+		return e.SetSuperSeeding(ctx, b.SuperSeeding, h...)
 	case "queueTop", "queueBottom", "queueUp", "queueDown":
 		if !a.Settings.Get().QueueingEnabled {
 			return fmt.Errorf("%w: queueing is off", engine.ErrInvalid)

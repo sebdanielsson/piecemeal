@@ -129,7 +129,7 @@ func (q *Queries) ListTorrentTags(ctx context.Context) ([]TorrentTag, error) {
 }
 
 const listTorrents = `-- name: ListTorrents :many
-SELECT info_hash, name, magnet, metainfo, save_path, category, added_at, completed_at, stopped, forced, sequential, first_last_piece, queue_position, uploaded, downloaded, seeding_seconds, active_seconds, last_activity_at, ratio_limit, seeding_time_limit, inactive_seeding_time_limit, file_priorities, error, trackers, web_seeds, file_paths, content_layout, comment, seed_goal_action, seed_goal_mode, incomplete_path, in_incomplete_path, auto_managed FROM torrents ORDER BY added_at, info_hash
+SELECT info_hash, name, magnet, metainfo, save_path, category, added_at, completed_at, stopped, forced, sequential, first_last_piece, queue_position, uploaded, downloaded, seeding_seconds, active_seconds, last_activity_at, ratio_limit, seeding_time_limit, inactive_seeding_time_limit, file_priorities, error, trackers, web_seeds, file_paths, content_layout, comment, seed_goal_action, seed_goal_mode, incomplete_path, in_incomplete_path, auto_managed, download_limit, upload_limit, super_seeding FROM torrents ORDER BY added_at, info_hash
 `
 
 func (q *Queries) ListTorrents(ctx context.Context) ([]Torrent, error) {
@@ -175,6 +175,9 @@ func (q *Queries) ListTorrents(ctx context.Context) ([]Torrent, error) {
 			&i.IncompletePath,
 			&i.InIncompletePath,
 			&i.AutoManaged,
+			&i.DownloadLimit,
+			&i.UploadLimit,
+			&i.SuperSeeding,
 		); err != nil {
 			return nil, err
 		}
@@ -209,7 +212,7 @@ INSERT INTO torrents (
     sequential, first_last_piece, queue_position, uploaded, downloaded, seeding_seconds, active_seconds,
     last_activity_at, ratio_limit, seeding_time_limit, inactive_seeding_time_limit, file_priorities,
     error, trackers, web_seeds, file_paths, content_layout, comment, seed_goal_action, seed_goal_mode,
-    incomplete_path, in_incomplete_path, auto_managed
+    incomplete_path, in_incomplete_path, auto_managed, download_limit, upload_limit, super_seeding
 ) VALUES (
     ?1, ?2, ?3, ?4, ?5,
     ?6, ?7, ?8, ?9, ?10,
@@ -219,7 +222,8 @@ INSERT INTO torrents (
     ?22, ?23,
     ?24, ?25, ?26, ?27,
     ?28, ?29, ?30,
-    ?31, ?32, ?33
+    ?31, ?32, ?33,
+    ?34, ?35, ?36
 )
 ON CONFLICT (info_hash) DO UPDATE SET
     name = excluded.name,
@@ -252,7 +256,10 @@ ON CONFLICT (info_hash) DO UPDATE SET
     seed_goal_mode = excluded.seed_goal_mode,
     incomplete_path = excluded.incomplete_path,
     in_incomplete_path = excluded.in_incomplete_path,
-    auto_managed = excluded.auto_managed
+    auto_managed = excluded.auto_managed,
+    download_limit = excluded.download_limit,
+    upload_limit = excluded.upload_limit,
+    super_seeding = excluded.super_seeding
 `
 
 type UpsertTorrentParams struct {
@@ -289,6 +296,9 @@ type UpsertTorrentParams struct {
 	IncompletePath           string
 	InIncompletePath         bool
 	AutoManaged              bool
+	DownloadLimit            int64
+	UploadLimit              int64
+	SuperSeeding             bool
 }
 
 func (q *Queries) UpsertTorrent(ctx context.Context, arg UpsertTorrentParams) error {
@@ -326,6 +336,9 @@ func (q *Queries) UpsertTorrent(ctx context.Context, arg UpsertTorrentParams) er
 		arg.IncompletePath,
 		arg.InIncompletePath,
 		arg.AutoManaged,
+		arg.DownloadLimit,
+		arg.UploadLimit,
+		arg.SuperSeeding,
 	)
 	return err
 }

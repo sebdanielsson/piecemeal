@@ -89,12 +89,15 @@ type Torrent struct {
 	RatioLimit               float64   `json:"ratioLimit" doc:"-2 follows the category, then the global setting; -1 is unlimited."`
 	SeedingTimeLimit         int64     `json:"seedingTimeLimit" doc:"Minutes. -2 follows the category, then the global setting; -1 is unlimited."`
 	InactiveSeedingTimeLimit int64     `json:"inactiveSeedingTimeLimit" doc:"Minutes. -2 follows the category, then the global setting; -1 is unlimited."`
-	SeedGoalAction           string    `json:"seedGoalAction" enum:"default,stop,remove,removeWithData" doc:"What happens when the torrent reaches its seeding goals; default follows the category, then the global setting."`
+	SeedGoalAction           string    `json:"seedGoalAction" enum:"default,stop,remove,removeWithData,superSeed" doc:"What happens when the torrent reaches its seeding goals; default follows the category, then the global setting."`
 	SeedGoalMode             string    `json:"seedGoalMode" enum:"default,any,all" doc:"Whether any goal or all of them must be met; default follows the category, then the global setting."`
 	SeedGoals                SeedGoals `json:"seedGoals" doc:"The seeding goals in effect, after following the defaults."`
 	QueuePosition            int64     `json:"queuePosition"`
 	IncompletePath           string    `json:"incompletePath" doc:"Where the data stays until the torrent completes, then it moves to savePath; empty for none."`
 	AutoManaged              bool      `json:"autoManaged" doc:"Automatic management: the save path and incomplete folder follow the category."`
+	DownloadLimit            int64     `json:"downloadLimit" doc:"The torrent's own download limit, bytes per second, 0 for none. The global limit applies as well."`
+	UploadLimit              int64     `json:"uploadLimit" doc:"The torrent's own upload limit, bytes per second, 0 for none. The global limit applies as well."`
+	SuperSeeding             bool      `json:"superSeeding" doc:"Super seeding (BEP 16), in effect while the torrent is complete."`
 }
 
 // TransferStatus is the client-wide transfer state.
@@ -163,7 +166,6 @@ func (e *Engine) tick(now time.Time) {
 	prev := e.snap.Load()
 	next := &snapshot{byHash: make(map[string]*Torrent, len(e.torrents))}
 	var down, up float64
-	maxConns := e.settings.Get().MaxConnectionsPerTorrent
 	for _, m := range e.torrents {
 		e.updateRates(m, now)
 		e.updateTimes(m, now)
@@ -174,7 +176,6 @@ func (e *Engine) tick(now time.Time) {
 			e.applyPiecePrioritiesLocked(m)
 		}
 		st := e.statusLocked(m, s)
-		e.dialPendingLocked(m, st, maxConns)
 		next.list = append(next.list, st)
 		next.byHash[st.Hash] = st
 		down += m.rates.downR
@@ -355,6 +356,7 @@ func (e *Engine) statusLocked(m *managed, s settings.Settings) *Torrent {
 		FirstLast: r.FirstLastPiece, Magnet: r.Magnet, Error: r.Error, RatioLimit: r.RatioLimit,
 		SeedingTimeLimit: r.SeedingTimeLimit, InactiveSeedingTimeLimit: r.InactiveSeedingTimeLimit,
 		SeedGoalAction: cmp.Or(r.SeedGoalAction, ActionDefault), SeedGoalMode: cmp.Or(r.SeedGoalMode, ModeDefault),
+		DownloadLimit: r.DownloadLimit, UploadLimit: r.UploadLimit, SuperSeeding: r.SuperSeeding,
 		SeedGoals: e.seedGoalsLocked(m, s), QueuePosition: r.QueuePosition,
 		Layout: cmp.Or(r.ContentLayout, LayoutOriginal),
 	}
@@ -366,7 +368,7 @@ func (e *Engine) statusLocked(m *managed, s settings.Settings) *Torrent {
 		st.MultiFile = m.info.IsDir()
 		st.PieceSize = m.info.PieceLength
 		st.Pieces = m.info.NumPieces()
-		st.Private = m.info.Private != nil && *m.info.Private
+		st.Private = m.private()
 		paths := m.pathsOf()
 		st.ContentPath, st.RootPath = contentAndRoot(paths.savePath, paths.relativePaths(m.info))
 		st.Size, st.Completed = m.wanted()

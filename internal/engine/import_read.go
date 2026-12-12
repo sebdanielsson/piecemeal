@@ -139,6 +139,8 @@ func ReadTransmission(dir string) ([]Imported, []error) {
 		case 2:
 			it.InactiveSeedingTimeLimit = -1
 		}
+		it.DownloadLimit = transmissionLimit(r.dict("speed-limit-down"))
+		it.UploadLimit = transmissionLimit(r.dict("speed-limit-up"))
 		// Unfinished data may still be in the incomplete directory: it stays
 		// there until complete, then moves to the destination.
 		if inc := r.str("incomplete-dir"); !it.Complete && inc != "" && len(it.Paths) > 0 {
@@ -238,7 +240,21 @@ func ReadQBittorrent(dir string) ([]Imported, []error) {
 		if seeds := r.strings("url-list"); len(seeds) > 0 {
 			it.WebSeeds = seeds
 		}
+		// libtorrent's resume data: bytes per second, -1 or 0 for none.
+		it.DownloadLimit = max(r.int("download_rate_limit"), 0)
+		it.UploadLimit = max(r.int("upload_rate_limit"), 0)
+		it.SuperSeeding = r.int("super_seeding") != 0
 		out = append(out, it)
 	}
 	return out, errs
+}
+
+// transmissionLimit reads a Transmission speed limit (speed-limit-down or
+// speed-limit-up) in bytes per second: the torrent's own limit when it's
+// on, else 0.
+func transmissionLimit(d bdict) int64 {
+	if d.int("use-speed-limit") == 0 {
+		return 0
+	}
+	return max(d.int("speed-Bps"), 0)
 }

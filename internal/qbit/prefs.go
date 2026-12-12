@@ -281,10 +281,10 @@ func preferencesToSettings(in map[string]any, cur settings.Settings) (map[string
 			out["seedGoalAction"] = "stop"
 		case n == 1:
 			out["seedGoalAction"] = "remove"
+		case n == 2:
+			out["seedGoalAction"] = "superSeed"
 		case n == 3:
 			out["seedGoalAction"] = "removeWithData"
-		case n == 2:
-			// Super seeding: not supported, ignored.
 		default:
 			bad("max_ratio_act")
 		}

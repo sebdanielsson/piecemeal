@@ -63,6 +63,7 @@ import { useTorrentMap } from "@/lib/live/hooks";
 import { useTorrentAction } from "@/lib/mutations";
 import { sortTorrents } from "@/lib/sort";
 import { openAddDialog } from "./add-store";
+import { LimitsDialog } from "./limits-dialog";
 import { MoveDialog } from "./move-dialog";
 import { NewTagDialog } from "./new-tag-dialog";
 import { RemoveDialog } from "./remove-dialog";
@@ -223,6 +224,7 @@ export function TorrentsPage() {
   const [removeOpen, setRemoveOpen] = useState(false);
   const [newTagOpen, setNewTagOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
+  const [limitsOpen, setLimitsOpen] = useState(false);
   const action = useTorrentAction();
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -348,6 +350,7 @@ export function TorrentsPage() {
               onRemove={() => setRemoveOpen(true)}
               onNewTag={() => setNewTagOpen(true)}
               onMove={() => setMoveOpen(true)}
+              onLimits={() => setLimitsOpen(true)}
             />
           ) : (
             <ContextMenuItem onClick={() => openAddDialog()}>
@@ -443,6 +446,7 @@ export function TorrentsPage() {
                   onRemove={() => setRemoveOpen(true)}
                   onNewTag={() => setNewTagOpen(true)}
                   onMove={() => setMoveOpen(true)}
+                  onLimits={() => setLimitsOpen(true)}
                 />
               </DropdownMenuContent>
             </DropdownMenu>
@@ -499,6 +503,7 @@ export function TorrentsPage() {
       />
       <NewTagDialog hashes={selectedHashes} open={newTagOpen} onOpenChange={setNewTagOpen} />
       <MoveDialog torrents={selectedTorrents} open={moveOpen} onOpenChange={setMoveOpen} />
+      <LimitsDialog torrents={selectedTorrents} open={limitsOpen} onOpenChange={setLimitsOpen} />
     </div>
   );
 }

@@ -70,9 +70,11 @@ func TestShareLimits(t *testing.T) {
 			t.Errorf("createCategory %s: %d %s, want 400 %s", tc.form, r.status, r.body, tc.msg)
 		}
 	}
-	r := e.post("torrents/createCategory", url.Values{"category": {"seed"}, "shareLimitAction": {"EnableSuperSeeding"}})
-	if r.status != http.StatusConflict || !strings.Contains(string(r.body), "Super seeding") {
-		t.Fatalf("createCategory with super seeding: %d %s", r.status, r.body)
+	expect(t, "createCategory with super seeding", e.post("torrents/createCategory", url.Values{
+		"category": {"seed"}, "shareLimitAction": {"EnableSuperSeeding"},
+	}), http.StatusOK)
+	if c := e.maindata(0).Categories["seed"]; c["share_limit_action"] != "EnableSuperSeeding" {
+		t.Fatalf("category with super seeding: %v", c)
 	}
 	expect(t, "createCategory unlimited", e.post("torrents/createCategory", url.Values{
 		"category": {"free"}, "ratioLimit": {"-1"}, "seedingTimeLimit": {"-1"}, "inactiveSeedingTimeLimit": {"0"},
@@ -90,11 +92,12 @@ func TestShareLimits(t *testing.T) {
 		tor.MaxRatio != 1.5 || tor.MaxSeedingTime != 60 || tor.MaxInactiveSeedingTime != 30 {
 		t.Fatalf("added torrent: %+v", tor)
 	}
-	r = e.post("torrents/add", url.Values{"urls": {"magnet:?xt=urn:btih:" + h2}, "shareLimitAction": {"EnableSuperSeeding"}})
-	if r.status != http.StatusConflict {
-		t.Fatalf("add with super seeding: %d %s", r.status, r.body)
+	expect(t, "add with super seeding", e.post("torrents/add", url.Values{
+		"urls": {"magnet:?xt=urn:btih:" + h2}, "stopped": {"true"}, "shareLimitAction": {"EnableSuperSeeding"},
+	}), http.StatusOK)
+	if tor := e.info(h2); tor.ShareLimitAction != "EnableSuperSeeding" {
+		t.Fatalf("added with super seeding: %+v", tor)
 	}
-	expect(t, "add plain", e.post("torrents/add", url.Values{"urls": {"magnet:?xt=urn:btih:" + h2}, "stopped": {"true"}}), http.StatusOK)
 
 	// setShareLimits stores the action and mode, as VueTorrent sends them.
 	expect(t, "setShareLimits", e.post("torrents/setShareLimits", url.Values{
@@ -118,7 +121,7 @@ func TestShareLimits(t *testing.T) {
 	}
 
 	// Clients older than qBittorrent 5 leave the action and mode as they
-	// are; unknown names are Default; super seeding is refused.
+	// are; unknown names are Default.
 	expect(t, "setShareLimits without 5.x fields", e.post("torrents/setShareLimits", url.Values{
 		"hashes": {h1}, "ratioLimit": {"3"}, "seedingTimeLimit": {"-2"}, "inactiveSeedingTimeLimit": {"-2"},
 	}), http.StatusOK)
@@ -132,12 +135,12 @@ func TestShareLimits(t *testing.T) {
 	if tor := e.info(h1); tor.ShareLimitAction != "Default" || tor.ShareLimitsMode != "Default" {
 		t.Fatalf("after unknown names: %+v", tor)
 	}
-	r = e.post("torrents/setShareLimits", url.Values{
+	expect(t, "setShareLimits with super seeding", e.post("torrents/setShareLimits", url.Values{
 		"hashes": {h1}, "ratioLimit": {"3"}, "seedingTimeLimit": {"-2"}, "inactiveSeedingTimeLimit": {"-2"},
 		"shareLimitAction": {"EnableSuperSeeding"}, "shareLimitsMode": {"Default"},
-	})
-	if r.status != http.StatusConflict || !strings.Contains(string(r.body), "Super seeding") {
-		t.Fatalf("setShareLimits with super seeding: %d %s", r.status, r.body)
+	}), http.StatusOK)
+	if tor := e.info(h1); tor.ShareLimitAction != "EnableSuperSeeding" {
+		t.Fatalf("after setShareLimits with super seeding: %+v", tor)
 	}
 
 	// The global mode is the share_limits_mode preference: MatchAll, or

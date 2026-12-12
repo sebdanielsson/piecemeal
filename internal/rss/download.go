@@ -231,6 +231,7 @@ func (m *Manager) add(ctx context.Context, torrentURL string, o AddOptions) (str
 		p.InactiveSeedingTimeLimit = &o.InactiveSeedingTimeLimit
 	}
 	o.applyPaths(&p, m.d.Settings.Get().IncompletePath)
+	o.applyLimits(&p)
 	res, err := m.d.Fetcher.Get(ctx, torrentURL)
 	if err != nil {
 		return "", err
@@ -268,4 +269,17 @@ func (o AddOptions) applyPaths(p *engine.AddParams, globalIncomplete string) {
 	var path string
 	_ = json.Unmarshal(o.Extra["download_path"], &path)
 	p.IncompletePath = engine.IncompleteFromQBittorrent(use, strings.TrimSpace(path), globalIncomplete)
+}
+
+// applyLimits applies the qBittorrent options download_limit and
+// upload_limit in Extra: bytes per second, -1 or 0 for none.
+func (o AddOptions) applyLimits(p *engine.AddParams) {
+	var n int64
+	if json.Unmarshal(o.Extra["download_limit"], &n) == nil && n > 0 {
+		p.DownloadLimit = n
+	}
+	n = 0
+	if json.Unmarshal(o.Extra["upload_limit"], &n) == nil && n > 0 {
+		p.UploadLimit = n
+	}
 }
