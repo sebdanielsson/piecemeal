@@ -145,7 +145,8 @@ type Torrent struct {
 	Upspeed                  int64   `json:"upspeed"`
 }
 
-// unlimited maps piecemeal's 0-is-none speed limits to qBittorrent's -1.
+// unlimited maps piecemeal's 0-is-none speed limits to the -1 that
+// qBittorrent 5.3.0 reports in properties; info and sync/maindata report 0.
 func unlimited(v int64) int64 {
 	if v <= 0 {
 		return -1
@@ -194,7 +195,7 @@ func (s *Server) torrent(t engine.Torrent) Torrent {
 		PiecesNum: t.Pieces,
 		AddedOn:   t.AddedAt, AmountLeft: max(t.Size-t.Completed, 0), AutoTMM: t.AutoManaged, Category: t.Category,
 		Comment: t.Comment, Completed: t.Completed, CompletionOn: completedOn, ContentPath: t.ContentPath,
-		DlLimit: unlimited(t.DownloadLimit), Dlspeed: t.DownRate, DownloadPath: t.IncompletePath, Downloaded: t.Downloaded,
+		DlLimit: t.DownloadLimit, Dlspeed: t.DownRate, DownloadPath: t.IncompletePath, Downloaded: t.Downloaded,
 		DownloadedSession: t.SessionDown, ETA: eta(t), FLPiecePrio: t.FirstLast, ForceStart: t.Forced,
 		HasMetadata: t.HasMetadata, Hash: t.Hash, InactiveSeedingTimeLimit: t.InactiveSeedingTimeLimit,
 		InfohashV1: t.Hash, LastActivity: t.LastActive, MagnetURI: magnet(t),
@@ -210,7 +211,7 @@ func (s *Server) torrent(t engine.Torrent) Torrent {
 		SeqDl: t.Sequential, SuperSeeding: t.SuperSeeding, ShareLimitAction: shareLimitAction(t.SeedGoalAction),
 		ShareLimitsMode: shareLimitsMode(t.SeedGoalMode), Size: t.Size,
 		State: State(t), Tags: strings.Join(t.Tags, ", "), TimeActive: t.ActiveTime, TotalSize: t.TotalSize,
-		Tracker: t.Tracker, TrackersCount: t.Trackers, UpLimit: unlimited(t.UploadLimit), Uploaded: t.Uploaded,
+		Tracker: t.Tracker, TrackersCount: t.Trackers, UpLimit: t.UploadLimit, Uploaded: t.Uploaded,
 		UploadedSession: t.SessionUp, Upspeed: t.UpRate,
 	}
 }

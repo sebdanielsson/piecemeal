@@ -28,7 +28,7 @@ func TestTorrentSpeedLimits(t *testing.T) {
 		"urls": {"magnet:?xt=urn:btih:" + h1}, "stopped": {"true"}, "dlLimit": {"5000"}, "upLimit": {"-1"},
 	}), http.StatusOK)
 	e.addMagnet(h2, url.Values{})
-	if tor := e.info(h1); tor.DlLimit != 5000 || tor.UpLimit != -1 {
+	if tor := e.info(h1); tor.DlLimit != 5000 || tor.UpLimit != 0 {
 		t.Fatalf("after add: dl_limit %d, up_limit %d", tor.DlLimit, tor.UpLimit)
 	}
 	if got := e.torrentLimit(true, h1+"|"+h2); got[h1] != 5000 || got[h2] != 0 || len(got) != 2 {
@@ -52,15 +52,19 @@ func TestTorrentSpeedLimits(t *testing.T) {
 	for _, limit := range []string{"0", "-1", "fast"} {
 		expect(t, "setDownloadLimit "+limit, e.post("torrents/setDownloadLimit", url.Values{"hashes": {h1}, "limit": {"7000"}}), http.StatusOK)
 		expect(t, "setDownloadLimit "+limit, e.post("torrents/setDownloadLimit", url.Values{"hashes": {h1}, "limit": {limit}}), http.StatusOK)
-		if tor := e.info(h1); tor.DlLimit != -1 {
+		if tor := e.info(h1); tor.DlLimit != 0 {
 			t.Fatalf("after setDownloadLimit %s: %d", limit, tor.DlLimit)
 		}
+	}
+	e.get("torrents/properties?hash="+h1).json(t, &props)
+	if props["dl_limit"] != -1.0 {
+		t.Fatalf("properties without a limit: dl_limit %v", props["dl_limit"])
 	}
 	expect(t, "setDownloadLimit without a limit", e.post("torrents/setDownloadLimit", url.Values{"hashes": {h1}}), http.StatusBadRequest)
 	expect(t, "setDownloadLimit unknown hash", e.post("torrents/setDownloadLimit", url.Values{
 		"hashes": {"3333333333333333333333333333333333333333"}, "limit": {"1"},
 	}), http.StatusOK)
-	if f := e.maindata(0).Torrents[h2]; f["up_limit"] != 3000.0 || f["dl_limit"] != -1.0 {
+	if f := e.maindata(0).Torrents[h2]; f["up_limit"] != 3000.0 || f["dl_limit"] != 0.0 {
 		t.Fatalf("maindata: up_limit %v, dl_limit %v", f["up_limit"], f["dl_limit"])
 	}
 }
