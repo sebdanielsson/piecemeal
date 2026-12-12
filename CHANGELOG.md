@@ -1,5 +1,58 @@
 # Changelog
 
+## [1.4.0](https://github.com/sebdanielsson/piecemeal/compare/v1.3.0...v1.4.0) (2026-12-12)
+
+
+### Features
+
+* per-torrent speed limits and super seeding ([#156](https://github.com/sebdanielsson/piecemeal/issues/156)) ([3994bc9](https://github.com/sebdanielsson/piecemeal/commit/3994bc95b4d62c2bca219a257a4addfb150f53fc))
+
+
+### Bug Fixes
+
+* **deps:** update dependency @tanstack/react-query to ^5.108.1 ([#76](https://github.com/sebdanielsson/piecemeal/issues/76)) ([684d21f](https://github.com/sebdanielsson/piecemeal/commit/684d21fbd71131ba4c0c07310da23386c9540ca7))
+* **deps:** update dependency @tanstack/react-query to ^5.108.2 ([#78](https://github.com/sebdanielsson/piecemeal/issues/78)) ([c83d65d](https://github.com/sebdanielsson/piecemeal/commit/c83d65d23deb2684557af349d71cb4fb54e209d6))
+* **deps:** update dependency @tanstack/react-query to ^5.108.3 ([#84](https://github.com/sebdanielsson/piecemeal/issues/84)) ([7fefeed](https://github.com/sebdanielsson/piecemeal/commit/7fefeedfcd258fc89ce8dea595aa4c09c14d2e05))
+* **deps:** update dependency @tanstack/react-query to ^5.108.4 ([#89](https://github.com/sebdanielsson/piecemeal/issues/89)) ([1125c4f](https://github.com/sebdanielsson/piecemeal/commit/1125c4f8e2c82bff3ab197b735405d3f61653194))
+* **deps:** update dependency @tanstack/react-query to ^5.108.5 ([#132](https://github.com/sebdanielsson/piecemeal/issues/132)) ([7dd68f9](https://github.com/sebdanielsson/piecemeal/commit/7dd68f9ebc628662129578cf83e0a5735c9f9b5b))
+* **deps:** update dependency @tanstack/react-query to ^5.108.6 ([#135](https://github.com/sebdanielsson/piecemeal/issues/135)) ([71d8047](https://github.com/sebdanielsson/piecemeal/commit/71d8047c03527a4db946194b9a45ad24d8245637))
+* **deps:** update dependency @tanstack/react-query to ^5.108.7 ([#141](https://github.com/sebdanielsson/piecemeal/issues/141)) ([5316d99](https://github.com/sebdanielsson/piecemeal/commit/5316d9919d87efc87b735b2bb0f0f35e5a3eb76b))
+* **deps:** update dependency @tanstack/react-router to ^1.171.0 ([#133](https://github.com/sebdanielsson/piecemeal/issues/133)) ([dbc2715](https://github.com/sebdanielsson/piecemeal/commit/dbc2715bd0cb7f50626f6b96ab470d7804b32e25))
+* **deps:** update dependency @tanstack/react-virtual to ^3.14.27 ([#82](https://github.com/sebdanielsson/piecemeal/issues/82)) ([3ac7e5c](https://github.com/sebdanielsson/piecemeal/commit/3ac7e5c8dbbb9643ae25edc7d63e30eb4dbf1303))
+* **deps:** update dependency @tanstack/react-virtual to ^3.14.28 ([#85](https://github.com/sebdanielsson/piecemeal/issues/85)) ([459e278](https://github.com/sebdanielsson/piecemeal/commit/459e27876317723b2e4e4b28fe94545a881a3e4a))
+* **deps:** update dependency @tanstack/react-virtual to ^3.14.29 ([#106](https://github.com/sebdanielsson/piecemeal/issues/106)) ([3a6c137](https://github.com/sebdanielsson/piecemeal/commit/3a6c137796324d6d5e8b3ef8a088e435e5f1d7d9))
+* **deps:** update dependency @tanstack/react-virtual to ^3.14.30 ([#110](https://github.com/sebdanielsson/piecemeal/issues/110)) ([4ed803a](https://github.com/sebdanielsson/piecemeal/commit/4ed803a13aa1d89b36b1ecc8b66f64e98523936f))
+* **deps:** update dependency @tanstack/react-virtual to ^3.14.31 ([#112](https://github.com/sebdanielsson/piecemeal/issues/112)) ([0ecc056](https://github.com/sebdanielsson/piecemeal/commit/0ecc056e630f05faaa8c258cafebd3c4da165812))
+* **deps:** update dependency @tanstack/react-virtual to ^3.14.32 ([#126](https://github.com/sebdanielsson/piecemeal/issues/126)) ([db7bed0](https://github.com/sebdanielsson/piecemeal/commit/db7bed01b038824f8515ed48d9310dec96e087f2))
+* **deps:** update dependency @tanstack/react-virtual to ^3.14.33 ([#145](https://github.com/sebdanielsson/piecemeal/issues/145)) ([66ba6fa](https://github.com/sebdanielsson/piecemeal/commit/66ba6fab04b3a45092b565f2c1a01beda55e5565))
+* **deps:** update dependency lucide-react to ^1.76.0 ([#74](https://github.com/sebdanielsson/piecemeal/issues/74)) ([d5e526e](https://github.com/sebdanielsson/piecemeal/commit/d5e526edafa2622779d719db5bd579b9c3f36c3c))
+* **deps:** update dependency lucide-react to ^1.77.0 ([#77](https://github.com/sebdanielsson/piecemeal/issues/77)) ([1f4b09b](https://github.com/sebdanielsson/piecemeal/commit/1f4b09b0171cc985a717e413eb293dfaff7bd933))
+* **deps:** update dependency lucide-react to ^1.78.0 ([#88](https://github.com/sebdanielsson/piecemeal/issues/88)) ([eb36cd0](https://github.com/sebdanielsson/piecemeal/commit/eb36cd08a1282d413fe656b27f70f4b2a932ceb3))
+* **deps:** update dependency lucide-react to ^1.79.0 ([#93](https://github.com/sebdanielsson/piecemeal/issues/93)) ([4af0931](https://github.com/sebdanielsson/piecemeal/commit/4af093139f36bda7b0bd13861d6dadd3627ba4e7))
+* **deps:** update dependency lucide-react to ^1.82.0 ([#102](https://github.com/sebdanielsson/piecemeal/issues/102)) ([66fefd9](https://github.com/sebdanielsson/piecemeal/commit/66fefd9b87715b69c1afb2a779fb695b15422435))
+* **deps:** update dependency lucide-react to ^1.83.0 ([#103](https://github.com/sebdanielsson/piecemeal/issues/103)) ([5939966](https://github.com/sebdanielsson/piecemeal/commit/593996644407c3ae9bfd90ed7c949cc22a12ee29))
+* **deps:** update dependency lucide-react to ^1.84.0 ([#105](https://github.com/sebdanielsson/piecemeal/issues/105)) ([29dffaf](https://github.com/sebdanielsson/piecemeal/commit/29dffaf24283d9b450becd977deb79b4ed7ea4f4))
+* **deps:** update dependency lucide-react to ^1.85.0 ([#117](https://github.com/sebdanielsson/piecemeal/issues/117)) ([cb8d34f](https://github.com/sebdanielsson/piecemeal/commit/cb8d34f0de39ebc99d48141de0860864bf694b12))
+* **deps:** update dependency lucide-react to ^1.86.0 ([#120](https://github.com/sebdanielsson/piecemeal/issues/120)) ([6a217cc](https://github.com/sebdanielsson/piecemeal/commit/6a217cc70fd8c85b2562c3e0a62fb263a3e730a4))
+* **deps:** update dependency lucide-react to ^1.87.0 ([#124](https://github.com/sebdanielsson/piecemeal/issues/124)) ([c6b2c1d](https://github.com/sebdanielsson/piecemeal/commit/c6b2c1d8e459c2646703b15b6d90c40bff0a0c46))
+* **deps:** update dependency lucide-react to ^1.88.0 ([#131](https://github.com/sebdanielsson/piecemeal/issues/131)) ([39296b1](https://github.com/sebdanielsson/piecemeal/commit/39296b1a8d0aa93eb43445659d52b66f447bbda7))
+* **deps:** update dependency lucide-react to ^1.90.0 ([#157](https://github.com/sebdanielsson/piecemeal/issues/157)) ([402b455](https://github.com/sebdanielsson/piecemeal/commit/402b45579bf29c61f911ece891a1da66a0f39e78))
+* **deps:** update dependency shadcn to ^4.23.1 ([#98](https://github.com/sebdanielsson/piecemeal/issues/98)) ([7c15111](https://github.com/sebdanielsson/piecemeal/commit/7c15111fd001982ea275cbda2e672569cce5d8ac))
+* **deps:** update dependency shadcn to ^4.24.0 ([#125](https://github.com/sebdanielsson/piecemeal/issues/125)) ([c086677](https://github.com/sebdanielsson/piecemeal/commit/c0866773a6e77f2cefe5d6c67a83383d52841272))
+* **deps:** update dependency shadcn to ^4.24.1 ([#129](https://github.com/sebdanielsson/piecemeal/issues/129)) ([1160ed5](https://github.com/sebdanielsson/piecemeal/commit/1160ed5975997401280b1745eab4237f4960535e))
+* **deps:** update fontsource monorepo to ^5.3.1 ([#136](https://github.com/sebdanielsson/piecemeal/issues/136)) ([bb272dc](https://github.com/sebdanielsson/piecemeal/commit/bb272dc96be580405afac3cd4bac9f49a49a8a64))
+* **deps:** update Go to 1.27.5 and golang.org/x/net to v0.64.0 ([#154](https://github.com/sebdanielsson/piecemeal/issues/154)) ([417414e](https://github.com/sebdanielsson/piecemeal/commit/417414eef4ad1f2dd0b4c277541e3f4d9e8adbd5))
+* **deps:** update module github.com/anacrolix/dht/v2 to v2.25.0 ([#114](https://github.com/sebdanielsson/piecemeal/issues/114)) ([211201f](https://github.com/sebdanielsson/piecemeal/commit/211201f194f8ecc3257ee5a948e6ea376612fce2))
+* **deps:** update module github.com/coreos/go-oidc/v3 to v3.22.0 ([#127](https://github.com/sebdanielsson/piecemeal/issues/127)) ([1757b56](https://github.com/sebdanielsson/piecemeal/commit/1757b56dd780dfbc9ec3184da2433aef6810f9bc))
+* **deps:** update module github.com/dlclark/regexp2/v2 to v2.13.2 ([#80](https://github.com/sebdanielsson/piecemeal/issues/80)) ([c7bbbec](https://github.com/sebdanielsson/piecemeal/commit/c7bbbec113d7f7298fe30b4c9f1d5b19e580b554))
+* **deps:** update module github.com/dlclark/regexp2/v2 to v2.13.3 ([#101](https://github.com/sebdanielsson/piecemeal/issues/101)) ([6db07e8](https://github.com/sebdanielsson/piecemeal/commit/6db07e86e366c647568fc103dd3527af1d501aba))
+* **deps:** update module github.com/dlclark/regexp2/v2 to v2.14.0 ([#107](https://github.com/sebdanielsson/piecemeal/issues/107)) ([ed68352](https://github.com/sebdanielsson/piecemeal/commit/ed683523096af364e64de0702f4df4dd9416fef6))
+* **deps:** update module github.com/pressly/goose/v3 to v3.30.2 ([#99](https://github.com/sebdanielsson/piecemeal/issues/99)) ([8406994](https://github.com/sebdanielsson/piecemeal/commit/84069941a79cdddac8f0b0315adabfee122b79f5))
+* **deps:** update module golang.org/x/crypto to v0.60.0 ([#130](https://github.com/sebdanielsson/piecemeal/issues/130)) ([39d3a34](https://github.com/sebdanielsson/piecemeal/commit/39d3a3424590a2d66c320162bb472392087fd615))
+* **deps:** update module golang.org/x/crypto to v0.61.0 ([#158](https://github.com/sebdanielsson/piecemeal/issues/158)) ([dd1614f](https://github.com/sebdanielsson/piecemeal/commit/dd1614fa5dfecd2740cc6439ea5565a77f9a568f))
+* **deps:** update module modernc.org/sqlite to v1.63.0 ([#87](https://github.com/sebdanielsson/piecemeal/issues/87)) ([9988912](https://github.com/sebdanielsson/piecemeal/commit/99889121e74089180b3ae75143ecc8458c17c020))
+* **deps:** update module modernc.org/sqlite to v1.64.0 ([#116](https://github.com/sebdanielsson/piecemeal/issues/116)) ([ac1d7c1](https://github.com/sebdanielsson/piecemeal/commit/ac1d7c11ccda5fc982f58d289060199a8781d653))
+
 ## [1.3.0](https://github.com/sebdanielsson/piecemeal/compare/v1.2.0...v1.3.0) (2026-11-19)
 
 
