@@ -7,6 +7,6 @@
     "build": "blume build"
   },
   "devDependencies": {
-    "blume": "2.2.7"
+    "blume": "2.3.0"
   }
 }
