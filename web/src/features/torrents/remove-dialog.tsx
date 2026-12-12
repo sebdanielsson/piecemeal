@@ -54,11 +54,13 @@ export function RemoveDialog({
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
-        <AlertDialogHeader>
+        {/* min-w-0 on the grid items keeps a long unbroken name from widening
+            the dialog's grid track, so the names truncate inside it. */}
+        <AlertDialogHeader className="min-w-0">
           <AlertDialogTitle>
             Remove {torrents.length === 1 ? "torrent" : plural(torrents.length, "torrent")}?
           </AlertDialogTitle>
-          <AlertDialogDescription render={<div />}>
+          <AlertDialogDescription render={<div />} className="w-full min-w-0">
             <ul className="mt-1 flex flex-col gap-1 text-left">
               {shown.map((t) => (
                 <li key={t.hash} className="truncate font-medium text-foreground" title={t.name}>
