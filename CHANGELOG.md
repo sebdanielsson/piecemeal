@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/sebdanielsson/piecemeal/compare/v1.4.0...v1.4.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **web:** keep long torrent names inside the remove dialog ([#160](https://github.com/sebdanielsson/piecemeal/issues/160)) ([4e4e19d](https://github.com/sebdanielsson/piecemeal/commit/4e4e19da90bba993cdcf76217ca2245997998546))
+
 ## [1.4.0](https://github.com/sebdanielsson/piecemeal/compare/v1.3.0...v1.4.0) (2026-12-12)
 
 
