@@ -76,6 +76,7 @@ type OIDC struct {
 	RedirectURL   string
 	Name          string
 	GroupsClaim   string
+	Scopes        []string
 	AllowedGroups []string
 	AdminGroups   []string
 	// AllowAny lets every account at the provider sign in when
@@ -151,6 +152,7 @@ func FromEnv(getenv func(string) string) (Config, error) {
 			RedirectURL:   get("OIDC_REDIRECT_URL", ""),
 			Name:          get("OIDC_NAME", "SSO"),
 			GroupsClaim:   get("OIDC_GROUPS_CLAIM", "groups"),
+			Scopes:        list(get("OIDC_SCOPES", "")),
 			AllowedGroups: list(get("OIDC_ALLOWED_GROUPS", "")),
 			AdminGroups:   list(get("OIDC_ADMIN_GROUPS", "")),
 			AllowAny:      boolean("OIDC_ALLOW_ANY", false),

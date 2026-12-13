@@ -1,6 +1,7 @@
 package config
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -81,8 +82,20 @@ func TestOIDC(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.OIDC.RedirectURL != "https://piecemeal.example.com/api/piecemeal/v1/auth/oidc/callback" || len(c.OIDC.AllowedGroups) != 2 {
+	if c.OIDC.RedirectURL != "https://piecemeal.example.com/api/piecemeal/v1/auth/oidc/callback" || len(c.OIDC.AllowedGroups) != 2 ||
+		len(c.OIDC.Scopes) != 0 {
 		t.Fatalf("oidc: %+v", c.OIDC)
+	}
+	c, err = FromEnv(env(map[string]string{
+		"PIECEMEAL_OIDC_ISSUER": "https://id.example.com", "PIECEMEAL_OIDC_CLIENT_ID": "pm",
+		"PIECEMEAL_PUBLIC_URL": "https://piecemeal.example.com", "PIECEMEAL_OIDC_ALLOWED_GROUPS": "media",
+		"PIECEMEAL_OIDC_SCOPES": "openid, email ,client_groups",
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(c.OIDC.Scopes, []string{"openid", "email", "client_groups"}) {
+		t.Fatalf("scopes: %v", c.OIDC.Scopes)
 	}
 	// Letting every account in is a choice to make, not a default.
 	base := map[string]string{

@@ -260,7 +260,7 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger, logs *logbuf.
 	if o := cfg.OIDC; o.Issuer != "" {
 		oidcLogin = auth.NewOIDC(auth.OIDCConfig{
 			Issuer: o.Issuer, ClientID: o.ClientID, ClientSecret: o.ClientSecret, RedirectURL: o.RedirectURL,
-			Name: o.Name, GroupsClaim: o.GroupsClaim, AllowedGroups: o.AllowedGroups, AdminGroups: o.AdminGroups,
+			Name: o.Name, GroupsClaim: o.GroupsClaim, Scopes: o.Scopes, AllowedGroups: o.AllowedGroups, AdminGroups: o.AdminGroups,
 		}, authSvc)
 		log.Info("OIDC sign-in enabled", "issuer", o.Issuer, "redirect", o.RedirectURL)
 	}

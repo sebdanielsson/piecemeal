@@ -31,7 +31,13 @@ The sign-in page then shows a **Sign in with Pocket ID** button next to the pass
 
 - Members of an allowed group can sign in. They're created as users on their first sign-in, named after their `preferred_username`, or the part of their email before the `@`.
 - Members of an admin group are admins. An admin group doesn't let anyone in by itself, so put admins in an allowed group too.
-- The groups come from the ID token's `groups` claim. Set `PIECEMEAL_OIDC_GROUPS_CLAIM` if your provider calls it something else.
+- The groups come from the ID token's `groups` claim. Set `PIECEMEAL_OIDC_GROUPS_CLAIM` if your provider calls it something else, and `PIECEMEAL_OIDC_SCOPES` if it needs another scope to send that claim. For example, Pocket ID 3.1 and later can send only the groups the client allows, in a `client_groups` claim that comes with the `client_groups` scope:
+
+  ```yaml
+  PIECEMEAL_OIDC_GROUPS_CLAIM: client_groups
+  PIECEMEAL_OIDC_SCOPES: openid,profile,email,client_groups
+  ```
+
 - piecemeal refuses to start with OIDC and no allowed groups, because every user can add torrents and write anywhere under the allowed roots. When the provider only has people you trust, set `PIECEMEAL_OIDC_ALLOW_ANY=true` instead.
 
 Admin rights follow the groups at each sign-in, so someone taken out of an admin group stays an admin until they next sign in. To remove someone at once, take them out of the groups at the provider, then remove them under **Users**, which ends their sessions and revokes their API keys.

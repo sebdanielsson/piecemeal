@@ -34,6 +34,10 @@ type OIDCConfig struct {
 	Name string
 	// GroupsClaim names the ID token claim with the user's groups.
 	GroupsClaim string
+	// Scopes, when set, replace the scopes asked for; openid is always
+	// asked for. Unset, they're openid, profile and email, plus groups when
+	// any groups are configured.
+	Scopes []string
 	// AllowedGroups, when set, limits sign-in to members of these groups.
 	AllowedGroups []string
 	// AdminGroups make their members admins; everyone else isn't.
@@ -145,17 +149,28 @@ func (o *OIDC) setup(ctx context.Context) (*oauth2.Config, *oidc.IDTokenVerifier
 	if err != nil {
 		return nil, nil, fmt.Errorf("OIDC provider %s: %w", o.cfg.Issuer, err)
 	}
-	scopes := []string{oidc.ScopeOpenID, "profile", "email"}
-	if len(o.cfg.AllowedGroups) > 0 || len(o.cfg.AdminGroups) > 0 {
-		scopes = append(scopes, "groups")
-	}
 	o.provider = p
 	o.verifier = p.Verifier(&oidc.Config{ClientID: o.cfg.ClientID})
 	o.oauth = &oauth2.Config{
 		ClientID: o.cfg.ClientID, ClientSecret: o.cfg.ClientSecret, RedirectURL: o.cfg.RedirectURL,
-		Endpoint: p.Endpoint(), Scopes: scopes,
+		Endpoint: p.Endpoint(), Scopes: o.scopes(),
 	}
 	return o.oauth, o.verifier, nil
+}
+
+// scopes are the scopes to ask the provider for.
+func (o *OIDC) scopes() []string {
+	if len(o.cfg.Scopes) > 0 {
+		if slices.Contains(o.cfg.Scopes, oidc.ScopeOpenID) {
+			return o.cfg.Scopes
+		}
+		return append([]string{oidc.ScopeOpenID}, o.cfg.Scopes...)
+	}
+	scopes := []string{oidc.ScopeOpenID, "profile", "email"}
+	if len(o.cfg.AllowedGroups) > 0 || len(o.cfg.AdminGroups) > 0 {
+		scopes = append(scopes, "groups")
+	}
+	return scopes
 }
 
 // Begin starts a sign-in and returns the provider URL to redirect to and

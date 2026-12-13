@@ -55,6 +55,7 @@ See [Single sign-on](guides/sso.md) for a walkthrough.
 | `PIECEMEAL_OIDC_ALLOW_ANY` | `false` | Let every account at the provider sign in. |
 | `PIECEMEAL_OIDC_ADMIN_GROUPS` | none | Comma-separated groups whose members are admins. |
 | `PIECEMEAL_OIDC_GROUPS_CLAIM` | `groups` | The ID token claim that holds the groups. |
+| `PIECEMEAL_OIDC_SCOPES` | `openid,profile,email`, plus `groups` with any groups set | Comma-separated scopes to ask for, replacing the default. `openid` is always asked for. |
 
 ### Logging
 

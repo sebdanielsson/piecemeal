@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -21,6 +22,23 @@ func TestSafeNext(t *testing.T) {
 	} {
 		if got := SafeNext(next); got != want {
 			t.Errorf("SafeNext(%q) = %q, want %q", next, got, want)
+		}
+	}
+}
+
+func TestScopes(t *testing.T) {
+	for _, tc := range []struct {
+		cfg  OIDCConfig
+		want []string
+	}{
+		{OIDCConfig{}, []string{"openid", "profile", "email"}},
+		{OIDCConfig{AllowedGroups: []string{"media"}}, []string{"openid", "profile", "email", "groups"}},
+		{OIDCConfig{AllowedGroups: []string{"media"}, Scopes: []string{"openid", "email", "client_groups"}},
+			[]string{"openid", "email", "client_groups"}},
+		{OIDCConfig{Scopes: []string{"profile", "client_groups"}}, []string{"openid", "profile", "client_groups"}},
+	} {
+		if got := NewOIDC(tc.cfg, nil).scopes(); !slices.Equal(got, tc.want) {
+			t.Errorf("scopes(%+v) = %v, want %v", tc.cfg, got, tc.want)
 		}
 	}
 }
