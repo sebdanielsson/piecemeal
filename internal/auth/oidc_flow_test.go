@@ -33,8 +33,10 @@ func TestScopes(t *testing.T) {
 	}{
 		{OIDCConfig{}, []string{"openid", "profile", "email"}},
 		{OIDCConfig{AllowedGroups: []string{"media"}}, []string{"openid", "profile", "email", "groups"}},
-		{OIDCConfig{AllowedGroups: []string{"media"}, Scopes: []string{"openid", "email", "client_groups"}},
-			[]string{"openid", "email", "client_groups"}},
+		{
+			OIDCConfig{AllowedGroups: []string{"media"}, Scopes: []string{"openid", "email", "client_groups"}},
+			[]string{"openid", "email", "client_groups"},
+		},
 		{OIDCConfig{Scopes: []string{"profile", "client_groups"}}, []string{"openid", "profile", "client_groups"}},
 	} {
 		if got := NewOIDC(tc.cfg, nil).scopes(); !slices.Equal(got, tc.want) {
