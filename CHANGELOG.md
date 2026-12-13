@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.5.0](https://github.com/sebdanielsson/piecemeal/compare/v1.4.1...v1.5.0) (2026-12-13)
+
+
+### Features
+
+* **auth:** make the OIDC scopes configurable with PIECEMEAL_OIDC_SCOPES ([77024d7](https://github.com/sebdanielsson/piecemeal/commit/77024d7ff8228200d8c3c09661ca6883d43303ea))
+
+
+### Bug Fixes
+
+* **deps:** update dependency lucide-react to ^1.91.0 ([#163](https://github.com/sebdanielsson/piecemeal/issues/163)) ([587c08e](https://github.com/sebdanielsson/piecemeal/commit/587c08e69bcb3c0fd4821fa65fb8ca1d41b1420d))
+* **deps:** update module github.com/anacrolix/torrent to v1.66.1 ([#162](https://github.com/sebdanielsson/piecemeal/issues/162)) ([89603a5](https://github.com/sebdanielsson/piecemeal/commit/89603a58d3a16ed3d8b1b91c310e36bf0ce46b6b))
+
 ## [1.4.1](https://github.com/sebdanielsson/piecemeal/compare/v1.4.0...v1.4.1) (2026-12-12)
 
 
