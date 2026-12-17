@@ -27,8 +27,8 @@ importers:
         specifier: ^9.3.1
         version: 9.3.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-virtual':
-        specifier: ^3.15.1
-        version: 3.15.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^3.15.2
+        version: 3.15.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -854,8 +854,8 @@ packages:
     peerDependencies:
       react: '>=18'
 
-  '@tanstack/react-virtual@3.15.1':
-    resolution: {integrity: sha512-EzGf8iBPEi14FjK5tGACFtwc69HHxCWoBIJm1JckWvUWSer0+3rVHDfBf6KS6gQOhwOtvz+x3YJRaJ0oAaaoxA==}
+  '@tanstack/react-virtual@3.15.2':
+    resolution: {integrity: sha512-b+P6/6ee+cQBdUuEseYhwfIEDDB57r5oO6AkxzwNyRU4E/Eg2/DWfWkuEOddAUqVlabgA8Zayd8VF+4i3R752g==}
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -871,8 +871,8 @@ packages:
     resolution: {integrity: sha512-zQvlxSNi2qGM3L4jh85Z6hqMfdIR5qOfD9KHOU32nuKFJGN0RlJ7UvV1lsPb1fPVhpFYI0VP3jJGxLdLDpTKjQ==}
     engines: {node: '>=20'}
 
-  '@tanstack/virtual-core@3.21.1':
-    resolution: {integrity: sha512-a8sbZw5RCeum96phlHMsVxbVscSdnP0lgqrWy17/L6U7j4Pgk9CSB0rSP0P6ouXsV37iqUWDM4aFFe0k5S+2ng==}
+  '@tanstack/virtual-core@3.22.0':
+    resolution: {integrity: sha512-3Uej9W/UNzSpO931leTY82LeYfUNkRoZwwh57/ceAqvmq72Hk/LknLOapQEmEskKVX6+nTXMZSJwMtSVH32qSg==}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -2986,9 +2986,9 @@ snapshots:
       - '@types/react'
       - react-dom
 
-  '@tanstack/react-virtual@3.15.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-virtual@3.15.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@tanstack/virtual-core': 3.21.1
+      '@tanstack/virtual-core': 3.22.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
@@ -3005,7 +3005,7 @@ snapshots:
     dependencies:
       '@tanstack/store': 0.11.3
 
-  '@tanstack/virtual-core@3.21.1': {}
+  '@tanstack/virtual-core@3.22.0': {}
 
   '@testing-library/dom@10.4.2':
     dependencies:
