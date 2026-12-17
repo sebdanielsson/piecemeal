@@ -8,7 +8,7 @@ ignore ./web/node_modules
 require (
 	github.com/anacrolix/dht/v2 v2.25.0
 	github.com/anacrolix/generics v0.3.0
-	github.com/anacrolix/torrent v1.66.1
+	github.com/anacrolix/torrent v1.66.2
 	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/danielgtaylor/huma/v2 v2.41.0
 	github.com/dlclark/regexp2/v2 v2.14.0
