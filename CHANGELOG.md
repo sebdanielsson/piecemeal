@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.5.1](https://github.com/sebdanielsson/piecemeal/compare/v1.5.0...v1.5.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @tanstack/react-query to ^5.108.8 ([#184](https://github.com/sebdanielsson/piecemeal/issues/184)) ([c1a2ed9](https://github.com/sebdanielsson/piecemeal/commit/c1a2ed99912e72f39ea5f9d9087072c8f856ec1a))
+* **deps:** update dependency @tanstack/react-virtual to ^3.15.0 ([#174](https://github.com/sebdanielsson/piecemeal/issues/174)) ([9b0ea1e](https://github.com/sebdanielsson/piecemeal/commit/9b0ea1e81605a687bdf091b83f56fa562de6b8c4))
+* **deps:** update dependency @tanstack/react-virtual to ^3.15.1 ([#179](https://github.com/sebdanielsson/piecemeal/issues/179)) ([ecbb528](https://github.com/sebdanielsson/piecemeal/commit/ecbb52857892ee2eaddff7a4eb88f50399e21b7c))
+* **deps:** update dependency @tanstack/react-virtual to ^3.15.2 ([#180](https://github.com/sebdanielsson/piecemeal/issues/180)) ([26bda4c](https://github.com/sebdanielsson/piecemeal/commit/26bda4c841ab2cb850caa6a4235c394a860e21c6))
+* **deps:** update dependency @tanstack/react-virtual to ^3.15.3 ([#185](https://github.com/sebdanielsson/piecemeal/issues/185)) ([ccd473e](https://github.com/sebdanielsson/piecemeal/commit/ccd473e86df33b76093cb42e860e86b12de0aa8d))
+* **deps:** update dependency @tanstack/react-virtual to ^3.15.4 ([#194](https://github.com/sebdanielsson/piecemeal/issues/194)) ([a62d6e3](https://github.com/sebdanielsson/piecemeal/commit/a62d6e3b264175dac6df2dc800857245ba7d2630))
+* **deps:** update dependency lucide-react to ^1.92.0 ([#176](https://github.com/sebdanielsson/piecemeal/issues/176)) ([ae2d0be](https://github.com/sebdanielsson/piecemeal/commit/ae2d0bebabfc0b67e7e1d0c77b6417fa4258ce20))
+* **deps:** update dependency lucide-react to ^1.94.0 ([#190](https://github.com/sebdanielsson/piecemeal/issues/190)) ([40c7223](https://github.com/sebdanielsson/piecemeal/commit/40c7223c0d21acc5543d0c42a747dba81f94e02d))
+* **deps:** update dependency tw-animate-css to ^1.5.0 ([#177](https://github.com/sebdanielsson/piecemeal/issues/177)) ([3661114](https://github.com/sebdanielsson/piecemeal/commit/3661114d97922d25d9f3dd55778393ada6903824))
+* **deps:** update module github.com/anacrolix/torrent to v1.66.2 ([#181](https://github.com/sebdanielsson/piecemeal/issues/181)) ([63148a2](https://github.com/sebdanielsson/piecemeal/commit/63148a2f2652bbcd462d46c7db24b5b9d3b8b23b))
+* **deps:** update module github.com/dlclark/regexp2/v2 to v2.15.0 ([#191](https://github.com/sebdanielsson/piecemeal/issues/191)) ([f9b2cf3](https://github.com/sebdanielsson/piecemeal/commit/f9b2cf33687c0183c2d70f59e766c3a63c511f8f))
+* **deps:** update module golang.org/x/crypto to v0.62.0 ([#183](https://github.com/sebdanielsson/piecemeal/issues/183)) ([ae3363c](https://github.com/sebdanielsson/piecemeal/commit/ae3363ced0f8bbf43e1c539541046a2497bedf66))
+
 ## [1.5.0](https://github.com/sebdanielsson/piecemeal/compare/v1.4.1...v1.5.0) (2026-12-13)
 
 
