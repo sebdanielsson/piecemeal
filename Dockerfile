@@ -6,7 +6,7 @@
 
 FROM --platform=$BUILDPLATFORM node:26.15.0-alpine AS web
 # renovate: datasource=npm depName=pnpm
-ARG PNPM_VERSION=12.29.0
+ARG PNPM_VERSION=12.30.1
 RUN npm install --global "pnpm@${PNPM_VERSION}"
 WORKDIR /src/web
 COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml ./
