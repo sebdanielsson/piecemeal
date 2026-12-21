@@ -13,7 +13,7 @@ require (
 	github.com/danielgtaylor/huma/v2 v2.41.0
 	github.com/dlclark/regexp2/v2 v2.15.0
 	github.com/go-jose/go-jose/v4 v4.1.9
-	github.com/jackpal/go-nat-pmp v1.1.0
+	github.com/jackpal/go-nat-pmp v1.1.1
 	github.com/microcosm-cc/bluemonday v1.0.27
 	github.com/pressly/goose/v3 v3.30.2
 	github.com/prometheus/client_golang v1.25.0
