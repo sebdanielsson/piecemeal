@@ -1,8 +1,12 @@
 # Build-time dependencies of Blume that pin vulnerable versions in their
-# latest releases; each override is the fixed release of the same major.
+# latest releases; each override is the fixed release of the same major, unless noted.
 # Drop them once the pinning packages update.
 overrides:
   # GHSA-9wv6-86v2-598j, through @vercel/routing-utils (Blume's Vercel adapter).
   path-to-regexp@6.1.0: 6.3.0
   # GHSA-rj75-hqrm-r3gf, through @tailwindcss/typography.
   postcss-selector-parser@<6.1.5: 6.1.6
+  # GHSA-6wwr-g865-f46r and 17 more, through @mapbox/node-pre-gyp (Blume's
+  # Vercel adapter). A newer major than node-pre-gyp allows: its install and
+  # package commands break with tar 8, but @vercel/nft only uses its find.
+  tar@<8.0.2: 8.2.1
