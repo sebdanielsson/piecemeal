@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha1"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -14,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -675,4 +677,48 @@ func TestStopFreesCheckSlot(t *testing.T) {
 	if len(ev) != 5 || ev[0].hash != hashes[0] || ev[1].hash != hashes[1] || ev[4].hash != hashes[0] {
 		t.Fatalf("check events: %+v", ev)
 	}
+}
+
+var errStorageFailed = errors.New("storage failed")
+
+// failingStorage opens a torrent's storage and then reports that it failed.
+type failingStorage struct {
+	storage.ClientImplCloser
+}
+
+func (s failingStorage) OpenTorrent(ctx context.Context, info *metainfo.Info, ih metainfo.Hash) (storage.TorrentImpl, error) {
+	ti, err := s.ClientImplCloser.OpenTorrent(ctx, info, ih)
+	if err != nil {
+		return ti, err
+	}
+	if ti.Close != nil {
+		if err := ti.Close(); err != nil {
+			return storage.TorrentImpl{}, err
+		}
+	}
+	return storage.TorrentImpl{}, errStorageFailed
+}
+
+// TestCheckStorageFails starts a check whose storage doesn't open: the
+// torrent gets the error and leaves nothing behind in the client.
+func TestCheckStorageFails(t *testing.T) {
+	h := newHarness(t, func(h *harness) {
+		h.wrapStorage = func(ci storage.ClientImplCloser) storage.ClientImplCloser { return failingStorage{ci} }
+	})
+	dt := h.newDiskTorrents(1, 64<<10)[0]
+	hash, err := h.engine.Add(context.Background(), AddParams{Metainfo: dt.Metainfo})
+	if err != nil {
+		t.Fatal(err)
+	}
+	st, _ := h.engine.Get(hash)
+	if st.State != StateError || !strings.Contains(st.Error, errStorageFailed.Error()) {
+		t.Fatalf("state %s, error %q", st.State, st.Error)
+	}
+	if n := len(h.engine.client.Torrents()); n != 0 {
+		t.Fatalf("%d torrents left in the client", n)
+	}
+	h.engine.infoOwners.Range(func(_, v any) bool {
+		t.Errorf("the storage still has a record of %v", v)
+		return true
+	})
 }
