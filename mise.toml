@@ -6,7 +6,7 @@ node = "26.15.1"
 "npm:pnpm" = "12.31.0"
 "aqua:golangci/golangci-lint" = "2.16.0"
 "go:golang.org/x/vuln/cmd/govulncheck" = "1.9.0"
-"aqua:sqlc-dev/sqlc" = "1.31.1"
+"aqua:sqlc-dev/sqlc" = "1.32.0"
 
 [tasks.web]
 description = "Build the web UI into internal/webui/dist"
