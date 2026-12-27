@@ -478,11 +478,10 @@ func (e *Engine) attachLocked(m *managed, opts ...attachOpts) error {
 	spec.DisplayName = m.rec.Name
 	spec.Storage = e.storage
 	spec.DisableInitialPieceCheck = o.skipChecking
-	// Storage opens once the torrent may hash: for a check, after transfers
-	// are disallowed; for a magnet, once awaitInfo knows whether its data
-	// needs a check.
+	// A magnet's storage opens once awaitInfo knows whether its data needs a
+	// check.
 	magnet := m.rec.Metainfo == nil
-	spec.DeferStorageOpen = checking || magnet
+	spec.DeferStorageOpen = magnet
 	// A recheck: completion read from the database counts only once the
 	// piece has been hashed again.
 	spec.IgnoreUnverifiedPieceCompletion = checking && m.checkAll
@@ -502,14 +501,8 @@ func (e *Engine) attachLocked(m *managed, opts ...attachOpts) error {
 
 	t, _, err := e.client.AddTorrentSpec(spec)
 	if err != nil {
+		e.forgetInfo(m.hash)
 		return err
-	}
-	if checking {
-		if err := t.OpenStorage(e.ctxOrBackground(), nil); err != nil {
-			t.Drop()
-			e.forgetInfo(m.hash)
-			return fmt.Errorf("opening storage: %w", err)
-		}
 	}
 	m.t = t
 	m.seenDown, m.seenUp = 0, 0
