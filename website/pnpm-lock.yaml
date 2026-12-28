@@ -7,7 +7,7 @@ settings:
 overrides:
   path-to-regexp@6.1.0: 6.3.0
   postcss-selector-parser@<6.1.5: 6.1.6
-  tar@<8.0.2: 8.2.1
+  tar@<8.0.2: 8.2.2
 
 importers:
 
@@ -3341,8 +3341,8 @@ packages:
     resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
     engines: {node: '>=6'}
 
-  tar@8.2.1:
-    resolution: {integrity: sha512-UEFA/1FvBZJDftJjqng+aNGmjCOno9kKg2dpKeXDFwn08CwPCfkPOsVj1ChABiMDs/BMPvRMo11KAsKAxh+C5A==}
+  tar@8.2.2:
+    resolution: {integrity: sha512-SD0n5qq4mQyn/g6I2TpxzUPzMiCquZOH2E6dRmJ/E9PfV6XFz9Al2lKnGjFIBEVG69k8xnkBCmw+RmD1y7M90w==}
     engines: {node: '>=22'}
 
   thenify-all@1.6.0:
@@ -4371,7 +4371,7 @@ snapshots:
       node-fetch: 2.7.0
       nopt: 8.1.0
       semver: 7.8.6
-      tar: 8.2.1
+      tar: 8.2.2
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -7305,7 +7305,7 @@ snapshots:
 
   tapable@2.3.6: {}
 
-  tar@8.2.1: {}
+  tar@8.2.2: {}
 
   thenify-all@1.6.0:
     dependencies:
