@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.5.2](https://github.com/sebdanielsson/piecemeal/compare/v1.5.1...v1.5.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @tanstack/react-query to ^5.108.11 ([#232](https://github.com/sebdanielsson/piecemeal/issues/232)) ([87035d3](https://github.com/sebdanielsson/piecemeal/commit/87035d3ddc583f5237669dbde43fc2ed1790bcd0))
+* **deps:** update dependency @tanstack/react-query to ^5.109.0 ([#236](https://github.com/sebdanielsson/piecemeal/issues/236)) ([9c553a3](https://github.com/sebdanielsson/piecemeal/commit/9c553a394f3bb95d6a5a695d05bacebdf6ddbee7))
+* **deps:** update dependency @tanstack/react-virtual to ^3.15.5 ([#239](https://github.com/sebdanielsson/piecemeal/issues/239)) ([81676a3](https://github.com/sebdanielsson/piecemeal/commit/81676a3d97fe077083ee25ae9734cefcbc11df37))
+* **deps:** update dependency @tanstack/react-virtual to ^3.15.6 ([#244](https://github.com/sebdanielsson/piecemeal/issues/244)) ([1cec6e3](https://github.com/sebdanielsson/piecemeal/commit/1cec6e37d2826aef341d64c4f1209c44537d85fa))
+* **deps:** update dependency @tanstack/react-virtual to ^3.15.7 ([#248](https://github.com/sebdanielsson/piecemeal/issues/248)) ([7c55b0d](https://github.com/sebdanielsson/piecemeal/commit/7c55b0d02384286d347f8137be797c5b466cc96b))
+* **deps:** update dependency lucide-react to ^1.97.0 ([#243](https://github.com/sebdanielsson/piecemeal/issues/243)) ([2091d31](https://github.com/sebdanielsson/piecemeal/commit/2091d31244fa700a106c4d7d16e8c183938bce53))
+* **deps:** update dependency lucide-react to ^1.98.0 ([#246](https://github.com/sebdanielsson/piecemeal/issues/246)) ([89ca9b9](https://github.com/sebdanielsson/piecemeal/commit/89ca9b9ce1ab8149f9d4ae0b14478e2054ae0e11))
+* **deps:** update fontsource monorepo to ^6.0.1 ([#233](https://github.com/sebdanielsson/piecemeal/issues/233)) ([706b3aa](https://github.com/sebdanielsson/piecemeal/commit/706b3aa9cdc11fa40c96774bde6adc531fa69caf))
+* **deps:** update fontsource monorepo to ^6.0.2 ([#245](https://github.com/sebdanielsson/piecemeal/issues/245)) ([a9257ec](https://github.com/sebdanielsson/piecemeal/commit/a9257ece9dd3c50d42700563e8e7e0164c52f276))
+* **deps:** update module github.com/dlclark/regexp2/v2 to v2.17.0 ([#227](https://github.com/sebdanielsson/piecemeal/issues/227)) ([1cdafee](https://github.com/sebdanielsson/piecemeal/commit/1cdafee17cfa74feb4516fb2ff335467a41bb18a))
+* **deps:** update module github.com/dlclark/regexp2/v2 to v2.18.0 ([#234](https://github.com/sebdanielsson/piecemeal/issues/234)) ([a7fe809](https://github.com/sebdanielsson/piecemeal/commit/a7fe809ae4c804b45d7eae527c82a376a57bced4))
+* **deps:** update module github.com/dlclark/regexp2/v2 to v2.19.0 ([#241](https://github.com/sebdanielsson/piecemeal/issues/241)) ([fc96b57](https://github.com/sebdanielsson/piecemeal/commit/fc96b57d68e89f08db1151f79c65ae03f2f50639))
+
 ## [1.5.1](https://github.com/sebdanielsson/piecemeal/compare/v1.5.0...v1.5.1) (2026-12-27)
 
 
